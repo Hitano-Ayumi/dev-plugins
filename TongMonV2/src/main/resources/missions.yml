@@ -1,0 +1,84 @@
+# ==============================================================
+# Điểm Danh Hằng Ngày & Nhiệm Vụ Tập Thể Tông Môn
+# ==============================================================
+
+CheckIn:
+  RewardContribution: 25
+  RewardSectExp: 40
+  RewardLinhKhi: 50
+  RewardLinhThach: 2
+  # Mốc phúc lợi tập thể theo số thành viên điểm danh trong ngày
+  Milestones:
+    m1:
+      RequiredCount: 3
+      Name: "&#A7F3D0Phúc Lợi Sơ Cấp (3 Đệ Tử)"
+      RewardContribution: 30
+      RewardLinhThach: 5
+      RewardSectExp: 100
+    m2:
+      RequiredCount: 8
+      Name: "&#8CC9FBPhúc Lợi Trung Cấp (8 Đệ Tử)"
+      RewardContribution: 60
+      RewardLinhThach: 12
+      RewardSectExp: 250
+    m3:
+      RequiredCount: 15
+      Name: "&#FFD700Phúc Lợi Thánh Địa (15 Đệ Tử)"
+      RewardContribution: 120
+      RewardLinhThach: 25
+      RewardSectExp: 600
+
+# Nhiệm vụ hằng ngày toàn Tông Môn (tự reset mỗi ngày)
+# Type hỗ trợ: KILL_MOB | MINE_BLOCK | FISH | PLAYTIME_MIN
+Missions:
+  san_yeu_thu:
+    Name: "&#FF8FA3&lTiêu Diệt Yêu Thú"
+    Icon: "DIAMOND_SWORD"
+    Type: "KILL_MOB"
+    Target: 150
+    RewardSectExp: 350
+    RewardPower: 20
+    RewardContribution: 80
+    RewardLinhThach: 8
+    Description:
+      - "&7Cùng đồng môn tiêu diệt &c150 &7quái vật bất kỳ"
+      - "&7để bảo vệ bình yên cho Tông Môn."
+
+  khai_khoang:
+    Name: "&#8CC9FB&lKhai Thác Linh Mạch"
+    Icon: "DIAMOND_PICKAXE"
+    Type: "MINE_BLOCK"
+    Target: 400
+    RewardSectExp: 300
+    RewardPower: 15
+    RewardContribution: 70
+    RewardLinhThach: 6
+    Description:
+      - "&7Cùng đồng môn khai thác &b400 &7khối đá/quặng"
+      - "&7nhằm bổ sung tài nguyên xây dựng Tông Môn."
+
+  ngo_dao_cau_ca:
+    Name: "&#48FB6A&lThùy Điếu Ngộ Đạo"
+    Icon: "FISHING_ROD"
+    Type: "FISH"
+    Target: 30
+    RewardSectExp: 250
+    RewardPower: 15
+    RewardContribution: 60
+    RewardLinhThach: 6
+    Description:
+      - "&7Cùng đồng môn câu thành công &a30 &7lần"
+      - "&7để rèn luyện tâm cảnh bình tĩnh."
+
+  tu_hanh_tich_luy:
+    Name: "&#C9BAFF&lTích Lũy Thời Gian Tu Hành"
+    Icon: "CLOCK"
+    Type: "PLAYTIME_MIN"
+    Target: 180
+    RewardSectExp: 400
+    RewardPower: 25
+    RewardContribution: 90
+    RewardLinhThach: 10
+    Description:
+      - "&7Tổng thời gian trực tuyến của toàn Tông Môn"
+      - "&7đạt &d180 phút &7trong ngày."

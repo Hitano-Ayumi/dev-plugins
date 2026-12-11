@@ -1,0 +1,104 @@
+# ==============================================================
+# Cấp Độ & Đột Phá Tông Môn (Cấp 1 -> Cấp 10)
+# ==============================================================
+Levels:
+  1:
+    Name: "&7Bất Nhập Lưu"
+    RequiredExp: 0
+    CostMoney: 0.0
+    CostLinhThach: 0
+    MaxMembers: 8
+    VaultPages: 1
+    MaxBuffLevel: 1
+    MaxAllies: 1
+    PowerBonus: 10
+  2:
+    Name: "&#A7F3D0Bất Nhập Lưu Đỉnh Phong"
+    RequiredExp: 1000
+    CostMoney: 200000.0
+    CostLinhThach: 100
+    MaxMembers: 12
+    VaultPages: 1
+    MaxBuffLevel: 2
+    MaxAllies: 1
+    PowerBonus: 30
+  3:
+    Name: "&#48FB6ATam Lưu Tông Môn"
+    RequiredExp: 3000
+    CostMoney: 500000.0
+    CostLinhThach: 250
+    MaxMembers: 16
+    VaultPages: 1
+    MaxBuffLevel: 2
+    MaxAllies: 2
+    PowerBonus: 60
+  4:
+    Name: "&#22C55ETam Lưu Thượng Đẳng"
+    RequiredExp: 6500
+    CostMoney: 1000000.0
+    CostLinhThach: 450
+    MaxMembers: 20
+    VaultPages: 2
+    MaxBuffLevel: 3
+    MaxAllies: 2
+    PowerBonus: 100
+  5:
+    Name: "&#38BDF8Nhị Lưu Tông Môn"
+    RequiredExp: 12000
+    CostMoney: 2000000.0
+    CostLinhThach: 800
+    MaxMembers: 25
+    VaultPages: 2
+    MaxBuffLevel: 3
+    MaxAllies: 3
+    PowerBonus: 160
+  6:
+    Name: "&#8CC9FBNhị Lưu Danh Môn"
+    RequiredExp: 20000
+    CostMoney: 3500000.0
+    CostLinhThach: 1200
+    MaxMembers: 30
+    VaultPages: 2
+    MaxBuffLevel: 4
+    MaxAllies: 3
+    PowerBonus: 240
+  7:
+    Name: "&#C084FCNhất Lưu Tông Môn"
+    RequiredExp: 35000
+    CostMoney: 6000000.0
+    CostLinhThach: 1800
+    MaxMembers: 35
+    VaultPages: 3
+    MaxBuffLevel: 4
+    MaxAllies: 4
+    PowerBonus: 350
+  8:
+    Name: "&#F472B6Nhất Lưu Bá Chủ"
+    RequiredExp: 55000
+    CostMoney: 10000000.0
+    CostLinhThach: 2800
+    MaxMembers: 42
+    VaultPages: 3
+    MaxBuffLevel: 5
+    MaxAllies: 4
+    PowerBonus: 500
+  9:
+    Name: "&#FACC15Vô Thượng Thánh Địa"
+    RequiredExp: 85000
+    CostMoney: 18000000.0
+    CostLinhThach: 4500
+    MaxMembers: 50
+    VaultPages: 3
+    MaxBuffLevel: 5
+    MaxAllies: 5
+    PowerBonus: 750
+  10:
+    Name: "<grad:#FFD700:#FF8FA3>&lCửu Thiên Tiên Đình</grad>"
+    RequiredExp: 130000
+    CostMoney: 30000000.0
+    CostLinhThach: 7500
+    MaxMembers: 60
+    VaultPages: 3
+    MaxBuffLevel: 5
+    MaxAllies: 6
+    PowerBonus: 1200

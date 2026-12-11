@@ -1,0 +1,3 @@
+ProtocolChat-1.0-SNAPSHOT.jar
+MMOItems-6.10.1-20260306.143021-49.jar
+MythicLib-dist-1.7.1-20260223.224523-86.jar

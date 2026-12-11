@@ -1,0 +1,8 @@
+# Local server JAR dependencies from e:\SMP\plugins\
+TuTienCore-1.0-SNAPSHOT.jar
+ProtocolBaseData-1.0.0.jar
+ProtocolScore2-2.0.0.jar
+PlaceholderAPI-2.11.7.jar
+Vault.jar
+worldguard-bukkit-*.jar
+FastAsyncWorldEdit-*.jar

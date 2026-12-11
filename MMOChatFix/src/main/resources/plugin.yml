@@ -1,0 +1,22 @@
+name: MMOChatFix
+version: '1.0.0'
+main: me.sfclog.mmochatfix.Main
+api-version: '1.21'
+author: SMP-Dev
+description: Bridge cho phep MMOItems va MythicLib nhan chat input ma khong bi ProtocolChat chan.
+loadbefore:
+  - ProtocolChat
+softdepend:
+  - MMOItems
+  - MythicLib
+commands:
+  mmochatfix:
+    description: Kiem tra trang thai bridge MMOChatFix
+    usage: /mmochatfix
+    aliases:
+      - mcfix
+    permission: mmochatfix.admin
+permissions:
+  mmochatfix.admin:
+    description: Xem trang thai chan chat MMOItems/MythicLib
+    default: op

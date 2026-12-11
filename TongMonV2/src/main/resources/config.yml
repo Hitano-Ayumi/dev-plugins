@@ -1,0 +1,86 @@
+# ==============================================================
+# TongMonV2 - Cấu hình Tông Môn Tu Tiên (SMP Tu Tiên - 3FMC)
+# ==============================================================
+
+# Thống nhất lệnh: bật = tự động chuyển /tongmon (cũ) sang TongMonV2, không cần sửa TuTienCore
+Commands:
+  InterceptLegacyTongMon: true
+
+# Múi giờ để reset Điểm Danh & Nhiệm Vụ hằng ngày
+Timezone: "Asia/Ho_Chi_Minh"
+
+# Lưu trữ: ưu tiên ProtocolBaseData (SQLite WAL), luôn sao lưu JSON dự phòng
+Storage:
+  UseProtocolBaseData: true
+  AutoSaveSeconds: 300
+
+# Điều kiện & Chi phí Khai Sơn Lập Phái (/tongmonv2 create <tên> [tag])
+Creation:
+  # Yêu cầu trọng số Cảnh Giới trong TuTienCore (mặc định 2 = Trúc Cơ, 0 = tắt yêu cầu)
+  MinCanhGioiWeight: 2
+  MinCanhGioiDisplay: "Trúc Cơ"
+  CostMoney: 250000.0
+  CostLinhThach: 100
+  MinNameLength: 3
+  MaxNameLength: 20
+  MinTagLength: 2
+  MaxTagLength: 5
+  RenameCostMoney: 100000.0
+  RenameCostLinhThach: 50
+  TagChangeCostLinhThach: 30
+
+# Giới hạn & tương tác
+Sect:
+  InviteExpireSeconds: 60
+  MaxAuditLogs: 40
+  # Đóng góp quỹ quy đổi sang Điểm Cống Hiến & EXP Tông Môn
+  MoneyPerContribution: 1000.0
+  MoneyPerSectExp: 500.0
+  LinhThachPerContribution: 1
+  LinhThachPerSectExp: 5
+  # Cộng thêm giới hạn thành viên theo nhóm LuckPerms (giống TuTienCore)
+  UseRankBonusSlots: false
+  RankBonusSlots:
+    group.maple: 2
+    group.cream: 3
+    group.berry: 4
+    group.mochi: 5
+    group.jelly: 6
+    group.peanut: 7
+    group.cherry: 8
+    group.kiwi: 9
+    group.blueberry: 10
+    group.candy: 12
+    group.caramel: 14
+    group.nougat: 16
+    group.pocky: 18
+    group.candyking: 20
+
+# Thiên Lý Truyền Âm (Chat Tông Môn & Liên Minh)
+Chat:
+  SectPrefixChar: "@"
+  AllyPrefixChar: "!"
+  SectFormat: "&8[&#48FB6A&lᴛʀᴜʏềɴ âᴍ&8] <role_prefix> &f<player>&8 » &#E8FFEE<message>"
+  AllyFormat: "&8[&#8CC9FB&lʟɪêɴ ᴍɪɴʜ&8] &7[<sect_tag>] <role_prefix> &f<player>&8 » &#E0F2FE<message>"
+
+# Ngoại Giao & Tông Môn Chiến (War)
+War:
+  # Giữ đồ & kinh nghiệm khi chết trong trận Tông Môn Chiến (tránh mất đồ MMOItems/Donate)
+  KeepInventoryInWar: true
+  # Thế giới tắt bảo vệ đồng môn (nếu để trống thì áp dụng mọi thế giới theo cài đặt tông môn)
+  ForceAllowFriendlyFireWorlds: []
+  ChallengeExpireSeconds: 120
+  DurationSeconds: 900
+  CooldownSeconds: 3600
+  MinOnlinePerSide: 1
+  KillScore: 10
+  WinPowerReward: 150
+  WinExpReward: 500
+  WinLinhThachBankReward: 100
+  LosePowerPenalty: 30
+
+# Giao diện GUI (đồng bộ phong cách MagicMenu 3FMC)
+Gui:
+  AnimatedBorder: true
+  BorderTickInterval: 4
+  DefaultOpenSound: "UI_BUTTON_CLICK"

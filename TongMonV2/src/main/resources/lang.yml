@@ -1,0 +1,85 @@
+# ==============================================================
+# TongMonV2 - Ngôn ngữ Tu Tiên chuẩn 3FMC
+# ==============================================================
+Prefix: "&8(&#48FB6A&lᴛ&#57FB70&lô&#66FB76&lɴ&#75FB7C&lɢ &#84FB82&lᴍ&#93FB88&lô&#A6FB8C&lɴ&8) &f"
+
+Common:
+  NoPermission: "&#FF8FA3✘ &fĐạo hữu không đủ quyền hạn để thi triển lệnh này!"
+  PlayerOnly: "&#FF8FA3✘ &fLệnh này chỉ dành cho tu sĩ trong thế giới!"
+  NotInSect: "&#FF8FA3✘ &fĐạo hữu chưa gia nhập Tông Môn nào! Dùng &a/tongmonv2 &fđể xem Thiên Bảng hoặc lập phái."
+  AlreadyInSect: "&#FF8FA3✘ &fĐạo hữu đã thuộc một Tông Môn, hãy xuất môn trước!"
+  NoRolePerm: "&#FF8FA3✘ &fChức vị hiện tại của đạo hữu không đủ quyền thực hiện thao tác này!"
+  PlayerNotFound: "&#FF8FA3✘ &fKhông tìm thấy đạo hữu &e<player>&f hoặc người này không trực tuyến!"
+  SectNotFound: "&#FF8FA3✘ &fKhông tìm thấy Tông Môn mang tên hoặc ký hiệu &e<sect>&f!"
+  InvalidNumber: "&#FF8FA3✘ &fSố lượng không hợp lệ, vui lòng nhập số dương!"
+  Reloaded: "&#9BE8B0✔ &fĐã tải lại toàn bộ cấu hình &aTongMonV2&f!"
+
+Create:
+  InvalidName: "&#FF8FA3✘ &fTên Tông Môn phải dài từ &e<min> &fđến &e<max> &fký tự và không chứa ký tự lạ!"
+  InvalidTag: "&#FF8FA3✘ &fKý hiệu (Tag) phải dài từ &e<min> &fđến &e<max> &fký tự chữ/số!"
+  NameExists: "&#FF8FA3✘ &fDanh xưng hoặc ký hiệu này đã có Tông Môn khác sử dụng!"
+  NeedCanhGioi: "&#FF8FA3✘ &fCăn cơ chưa đủ! Đạo hữu cần đạt cảnh giới &6<realm> &f(cấp <weight>+) mới có thể Khai Sơn Lập Phái!"
+  NotEnoughMoney: "&#FF8FA3✘ &fĐạo hữu không đủ &a<amount>$ &ftrong Ví!"
+  NotEnoughLinhThach: "&#FF8FA3✘ &fĐạo hữu không đủ &#8CC9FB<amount> Linh Thạch&f!"
+  Success: "&#9BE8B0✔ &fKhai Sơn Lập Phái thành công! Tông Môn &#48FB6A<name> &8[&e<tag>&8] &fđã chính thức thành lập!"
+  Broadcast: "&8[&#48FB6A&lᴛʜɪêɴ đạᴏ&8] &e<player> &fđã Khai Sơn Lập Phái, sáng lập Tông Môn &#48FB6A&l<name> &8[&e<tag>&8]&f!"
+
+Member:
+  SectFull: "&#FF8FA3✘ &fTông Môn đã đạt giới hạn thành viên (&e<current>/<max>&f). Hãy đột phá cấp độ Tông Môn để mở rộng!"
+  TargetInSect: "&#FF8FA3✘ &fĐạo hữu &e<player> &fđã thuộc một Tông Môn khác!"
+  InviteSent: "&#9BE8B0✔ &fĐã gửi truyền thư mời &e<player> &fgia nhập Tông Môn!"
+  InviteReceived: "&#48FB6A✦ &fTông Môn &#A6FB8C<sect> &f(do &e<sender> &fmời) chiêu mộ bạn! Gõ &a/tongmonv2 accept <sect> &ftrong &e<sec>s&f."
+  NoInvite: "&#FF8FA3✘ &fĐạo hữu không có truyền thư mời gia nhập nào đang chờ!"
+  Joined: "&#9BE8B0✔ &fChào mừng đạo hữu &e<player> &fđã nhập môn &#48FB6A<sect>&f!"
+  RequestSent: "&#9BE8B0✔ &fĐã gửi đơn xin bái sư nhập môn tới &#48FB6A<sect>&f! Hãy chờ Trưởng Lão/Tông Chủ duyệt."
+  RequestNotify: "&#48FB6A✦ &e<player> &fvừa gửi đơn xin gia nhập Tông Môn! Mở &a/tongmonv2 &f-> Thành Viên để duyệt."
+  Left: "&#FFC98Aℹ &fĐạo hữu &e<player> &fđã xuất môn khỏi &#48FB6A<sect>&f."
+  LeaderCannotLeave: "&#FF8FA3✘ &fTông Chủ không thể xuất môn trực tiếp! Hãy chuyển ngôi (&e/tongmonv2 transfer <tên>&f) hoặc giải tán (&c/tongmonv2 disband&f)."
+  Kicked: "&#FF8FA3✘ &fĐạo hữu &e<player> &fđã bị trục xuất khỏi Tông Môn!"
+  YouWereKicked: "&#FF8FA3✘ &fBạn đã bị trục xuất khỏi Tông Môn &e<sect>&f!"
+  Promoted: "&#9BE8B0✔ &fĐã sắc phong &e<player> &flên chức vị <role>&f!"
+  Demoted: "&#FFC98Aℹ &fĐã giáng chức &e<player> &fxuống chức vị <role>&f!"
+  Transferred: "&#FFD700✦ &fTông Chủ đã truyền vị cho &e<player>&f! Chúc tân Tông Chủ dẫn dắt Tông Môn hưng thịnh!"
+  Disbanded: "&#FF8FA3✘ &fTông Chủ &e<player> &fđã chính thức giải tán Tông Môn &#48FB6A<sect>&f!"
+
+Economy:
+  DepositedMoney: "&#9BE8B0✔ &e<player> &fđã cống nạp &a<amount>$ &fvào Tông Khố! (&a+<contrib> Cống Hiến&f, &b+<exp> EXP Tông Môn&f)"
+  DepositedLinhThach: "&#9BE8B0✔ &e<player> &fđã cống nạp &#8CC9FB<amount> Linh Thạch &fvào Tông Khố! (&a+<contrib> Cống Hiến&f, &b+<exp> EXP Tông Môn&f)"
+  WithdrewMoney: "&#FFC98Aℹ &e<player> &fđã xuất quỹ &a<amount>$ &ftừ Tông Khố."
+  WithdrewLinhThach: "&#FFC98Aℹ &e<player> &fđã xuất quỹ &#8CC9FB<amount> Linh Thạch &ftừ Tông Khố."
+  BankInsufficient: "&#FF8FA3✘ &fTông Khố không đủ tài nguyên để thực hiện!"
+
+Upgrade:
+  MaxLevel: "&#FFD700✦ &fTông Môn đã đạt đỉnh cao &eCấp Tối Đa&f!"
+  NeedMore: "&#FF8FA3✘ &fChưa đủ điều kiện Đột Phá! Cần: &b<exp> EXP&f, &a<money>$&f, &#8CC9FB<lt> Linh Thạch&f."
+  SuccessBroadcast: "&8[&#FFD700&lđộᴛ ᴘʜá ᴛôɴɢ ᴍôɴ&8] &fTông Môn &#48FB6A&l<sect> &fđã đột phá thành công lên &eCấp <level> &8(<tier>&8)&f!"
+
+Buff:
+  Upgraded: "&#9BE8B0✔ &fĐã nâng cấp <buff> &flên &eCấp <level>&f! Toàn bộ đệ tử nhận hiệu ứng ngay lập tức."
+  NeedSectLevel: "&#FF8FA3✘ &fTông Môn cần đạt &eCấp <level>+ &fđể mở khóa bậc Tâm Pháp / Tụ Linh Trận này!"
+  MaxBuffLevel: "&#FFD700✦ &fTâm Pháp này đã đạt cấp tối đa hiện tại!"
+  ArrayActive: "&#FF8FA3✘ &fTụ Linh Trận đang hoạt động! Thời gian còn lại: &e<time>&f."
+  ArrayCooldown: "&#FF8FA3✘ &fTụ Linh Trận đang hồi linh mạch! Vui lòng chờ &e<time>&f."
+  ArrayStarted: "&8[&#48FB6A&lᴛụ ʟɪɴʜ ᴛʀậɴ&8] &e<player> &fđã kích hoạt &aTụ Linh Trận &fcho &#48FB6A<sect> &ftrong &e<time>&f! (&b+x2 Linh Khí&f)"
+
+CheckIn:
+  AlreadyDone: "&#FFC98Aℹ &fHôm nay đạo hữu đã điểm danh Tông Môn rồi!"
+  Success: "&#9BE8B0✔ &fĐiểm danh thành công! Nhận &a+<contrib> Cống Hiến&f, &b+<lk> Linh Khí&f, &#8CC9FB+<lt> Linh Thạch&f!"
+  MilestoneClaimed: "&#FFD700✦ &fĐã nhận &e<milestone>&f! (&a+<contrib> Cống Hiến&f, &#8CC9FB+<lt> Linh Thạch&f)"
+  MissionComplete: "&8[&#48FB6A&lɴʜɪệᴍ ᴠụ ᴛôɴɢ ᴍôɴ&8] &fTông Môn đã hoàn thành <mission>&f! Mở GUI Nhiệm Vụ để nhận thưởng."
+
+Shop:
+  Purchased: "&#9BE8B0✔ &fĐã đổi thành công <item> &fvới &#48FB6A<cost> Cống Hiến&f!"
+  NotEnoughContrib: "&#FF8FA3✘ &fĐạo hữu không đủ &#48FB6A<cost> Điểm Cống Hiến&f!"
+  DailyLimitReached: "&#FF8FA3✘ &fĐạo hữu đã đạt giới hạn đổi vật phẩm này trong hôm nay!"
+
+Diplomacy:
+  FriendlyFireToggle: "&#FFC98Aℹ &fBảo vệ đồng môn (chống đánh nhầm): <state>"
+  FriendlyFireBlocked: "&#FF8FA3✘ &fKhông thể tấn công đồng môn hoặc Liên Minh!"
+  RelationChanged: "&#48FB6A✦ &fQuan hệ với Tông Môn &e<target> &fđã chuyển sang: <relation>"
+  AllyRequestSent: "&#9BE8B0✔ &fĐã gửi thư cầu kết Liên Minh tới Tông Môn &e<target>&f!"
+  AllyRequestReceived: "&#8CC9FB✦ &fTông Môn &e<sender> &fmuốn kết Liên Minh! Gõ &a/tongmonv2 ally <sender> &fđể đồng ý."
+  WarChallenged: "&8[&#FF8FA3&lᴄʜɪếɴ ᴛʜư&8] &fTông Môn &e<attacker> &fđã gửi Chiến Thư tới &e<defender>&f! Tông Chủ đối phương gõ &c/tongmonv2 war accept <attacker> &fđể nghênh chiến!"
+  WarStarted: "&8[&#FF8FA3&lᴛôɴɢ ᴍôɴ ᴄʜɪếɴ&8] &fTrận chiến giữa &#48FB6A<sectA> &fvà &#FF8FA3<sectB> &fđã BẮT ĐẦU (&e<time>&f)!"
+  WarEnded: "&8[&#FFD700&lᴋếᴛ ᴛʜúᴄ ᴄʜɪếɴ&8] &fTông Môn &#48FB6A<winner> &fchiến thắng &#FF8FA3<loser> &fvới tỉ số &e<scoreW> - <scoreL>&f!"
+  WarDraw: "&8[&#FFC98A&lᴋếᴛ ᴛʜúᴄ ᴄʜɪếɴ&8] &fTrận Tông Môn Chiến giữa &e<sectA> &fvà &e<sectB> &fkết thúc với tỉ số HÒA &e<scoreA> - <scoreB>&f!"

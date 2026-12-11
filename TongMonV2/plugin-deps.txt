@@ -1,0 +1,9 @@
+# Server plugin JARs from e:\SMP\plugins\ needed at compile time
+ProtocolBaseData-1.0.0.jar
+ProtocolScore2-2.0.0.jar
+ProtocolCore-1.0-SNAPSHOT.jar
+ProtocolChat-1.0-SNAPSHOT.jar
+TuTienCore-1.0-SNAPSHOT.jar
+PlaceholderAPI-2.11.7.jar
+Vault.jar
+ItemLang-1.0-SNAPSHOT.jar

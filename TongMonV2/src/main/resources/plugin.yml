@@ -1,0 +1,45 @@
+name: TongMonV2
+version: '1.0.0'
+main: me.sfclog.tongmonv2.Main
+api-version: '1.21'
+authors: [SMP-Dev]
+description: Hệ thống Tông Môn Tu Tiên V2 hoàn chỉnh cho SMP Tu Tiên (3FMC)
+softdepend:
+  - ProtocolBaseData
+  - ProtocolScore2
+  - ProtocolCore
+  - ProtocolChat
+  - TuTienCore
+  - Vault
+  - XConomy
+  - PlaceholderAPI
+  - LuckPerms
+  - WorldGuard
+
+commands:
+  tongmonv2:
+    description: Mở giao diện và quản lý Tông Môn V2
+    usage: /tongmonv2 [help]
+    aliases:
+      - tm
+      - tmv2
+      - tm2
+      - sect
+  tongmonv2admin:
+    description: Quản trị hệ thống Tông Môn V2
+    usage: /tongmonv2admin <reload|migrate|setlevel|giveexp|addbank|disband|info>
+    permission: tongmonv2.admin
+    aliases:
+      - tmv2admin
+      - tm2admin
+
+permissions:
+  tongmonv2.use:
+    description: Quyền sử dụng các lệnh cơ bản của Tông Môn V2
+    default: true
+  tongmonv2.create:
+    description: Quyền Khai Sơn Lập Phái (tạo Tông Môn)
+    default: true
+  tongmonv2.admin:
+    description: Quyền quản trị viên Tông Môn V2
+    default: op

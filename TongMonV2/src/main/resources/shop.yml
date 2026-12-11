@@ -1,0 +1,92 @@
+# ==============================================================
+# Tàng Kinh Các - Bảo Khố Đổi Điểm Cống Hiến Tông Môn
+# Placeholder hỗ trợ trong Commands: %player_name%, %sect_name%
+# ==============================================================
+Items:
+  linh_thach_nho:
+    Slot: 10
+    Material: "AMETHYST_SHARD"
+    Glow: true
+    Name: "&#8CC9FB&lTúi Linh Thạch Sơ Cấp"
+    CostContribution: 50
+    RequiredSectLevel: 1
+    RequiredRole: "NGOAI_MON"
+    DailyLimit: 5
+    Lore:
+      - "&7Nhận ngay &#8CC9FB10 Linh Thạch &7từ Bảo Khố."
+      - ""
+      - "&#67E8F9▸ &7Giá: &#48FB6A50 Cống Hiến"
+      - "&#67E8F9▸ &7Giới hạn: &f5 lần/ngày"
+    Commands:
+      - "sps give %player_name% linhthach 10"
+
+  linh_thach_lon:
+    Slot: 12
+    Material: "BUDDING_AMETHYST"
+    Glow: true
+    Name: "&#8CC9FB&lRương Linh Thạch Thượng Phẩm"
+    CostContribution: 220
+    RequiredSectLevel: 3
+    RequiredRole: "NOI_MON"
+    DailyLimit: 2
+    Lore:
+      - "&7Nhận ngay &#8CC9FB50 Linh Thạch &7từ Bảo Khố."
+      - "&7Yêu cầu: &aTông Môn Cấp 3+ &8| &aNội Môn+"
+      - ""
+      - "&#67E8F9▸ &7Giá: &#48FB6A220 Cống Hiến"
+      - "&#67E8F9▸ &7Giới hạn: &f2 lần/ngày"
+    Commands:
+      - "sps give %player_name% linhthach 50"
+
+  tui_ngan_luong:
+    Slot: 14
+    Material: "GOLD_INGOT"
+    Glow: false
+    Name: "&a&lTúi Ngân Lượng Tông Môn"
+    CostContribution: 80
+    RequiredSectLevel: 1
+    RequiredRole: "NGOAI_MON"
+    DailyLimit: 5
+    Lore:
+      - "&7Nhận ngay &a50.000$ &7vào Ví cá nhân."
+      - ""
+      - "&#67E8F9▸ &7Giá: &#48FB6A80 Cống Hiến"
+      - "&#67E8F9▸ &7Giới hạn: &f5 lần/ngày"
+    Commands:
+      - "eco give %player_name% 50000"
+
+  dan_duoc_tu_luyen:
+    Slot: 16
+    Material: "EXPERIENCE_BOTTLE"
+    Glow: true
+    Name: "&#48FB6A&lTụ Linh Đan &8(&b+300 Linh Khí&8)"
+    CostContribution: 120
+    RequiredSectLevel: 2
+    RequiredRole: "NGOAI_MON"
+    DailyLimit: 3
+    Lore:
+      - "&7Hấp thụ trực tiếp &b+300 Linh Khí &7vào TuTienCore."
+      - "&7Yêu cầu: &aTông Môn Cấp 2+"
+      - ""
+      - "&#67E8F9▸ &7Giá: &#48FB6A120 Cống Hiến"
+      - "&#67E8F9▸ &7Giới hạn: &f3 lần/ngày"
+    GiveLinhKhi: 300
+    Commands: []
+
+  chia_ruong_ngoc:
+    Slot: 22
+    Material: "TRIPWIRE_HOOK"
+    Glow: true
+    Name: "&#FFD700&lChìa Khóa Bảo Ngọc &8(&eTông Môn Cấp 5+&8)"
+    CostContribution: 400
+    RequiredSectLevel: 5
+    RequiredRole: "NOI_MON"
+    DailyLimit: 1
+    Lore:
+      - "&7Đổi chìa khóa rương Gem quý hiếm."
+      - "&7Yêu cầu: &eTông Môn Cấp 5+ &8| &aNội Môn+"
+      - ""
+      - "&#67E8F9▸ &7Giá: &#48FB6A400 Cống Hiến"
+      - "&#67E8F9▸ &7Giới hạn: &f1 lần/ngày"
+    Commands:
+      - "roundcrates givekey %player_name% Gem 1"

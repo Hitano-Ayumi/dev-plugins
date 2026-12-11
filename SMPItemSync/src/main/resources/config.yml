@@ -1,0 +1,53 @@
+# SMPItemSync Configuration (SMP Tu Tien - 3FMC)
+Prefix: "&8(&#48FB6A&lᴛᴜ ᴛɪêɴ&8) &f"
+Debug: false
+
+# 1. Chặn sử dụng các vật phẩm đan dược tăng Linh Khí (áp dụng cho cả item cũ còn trong túi/rương người chơi)
+# Quyền vượt qua: 'smpitemsync.bypass' (mặc định tắt kể cả OP để Admin tự test được ngay).
+BlockedConsumables:
+  Enabled: true
+  ItemIDs:
+    - TUKHIDAN
+    - DANDUOCTANGTUVI
+    - TUKHIDAN_2
+    - KETDANDAN
+    - NGUHANHDAN
+    - HOATHANDAN
+    # Bỏ dấu '#' bên dưới nếu muốn chặn luôn cả Linh Thạch tiêu hao tăng Linh Khí:
+    # - LINHTHACHHAPHAM
+    # - LINHTHACHTHIENPHAM
+    # - LINHTHACHTIENPHAM
+
+# 2. Chặn triệt để toàn bộ vật phẩm thường (Vanilla) tác động/gây sát thương lên quái custom (MyThatMobs2 & MythicMobs)
+# Quyền vượt qua: 'smpitemsync.bypass.antivanilla' (mặc định tắt kể cả OP để Admin tự test được ngay).
+AntiVanillaCustomMob:
+  Enabled: true
+  # Các thế giới áp dụng (không phân biệt hoa/thường). Dùng "*" nếu muốn chặn trên tất cả thế giới.
+  Worlds:
+    - mapChinh
+    - biCanh
+  # Chặn cả các loại MMOItems không phải vũ khí (nguyên liệu, đá quý, tiêu hao...) khi cầm đánh quái
+  BlockedMMOTypes:
+    - MATERIAL
+    - MATERIAL_SUKIEN
+    - MISCELLANEOUS
+    - GEM_STONE
+    - CONSUMABLE
+    - BLOCK
+    - SKIN
+  # Nếu đặt true: cũng chặn đánh quái custom nếu người chơi đang mặc bất kỳ mảnh giáp Vanilla nào
+  BlockWhenWearingVanillaArmor: false
+  # Chặn TNT / Xe mìn TNT / End Crystal / Giường nổ / Respawn Anchor gây sát thương lên quái custom
+  BlockExplosions: true
+  # Chặn thú cưng Vanilla (sói thuần hóa, golem do người chơi tạo...) đánh quái custom
+  BlockVanillaPets: true
+  # Chặn thuốc ném / thuốc tồn đọng Vanilla gây sát thương hoặc hiệu ứng lên quái custom
+  BlockVanillaPotions: true
+  # Chặn cần câu Vanilla kéo quái custom và dùng vật phẩm Vanilla (dây buộc, bảng tên, bật lửa...) lên quái custom
+  BlockVanillaInteract: true
+
+Messages:
+  NoPermission: "&cBạn không có quyền sử dụng lệnh này!"
+  Reloaded: "&#9BE8B0✔ &fĐã tải lại cấu hình SMPItemSync."
+  BlockedConsumable: "&cĐan dược tăng Linh Khí này hiện đã bị khóa sử dụng!"
+  BlockedVanillaMob: "&cKhông thể dùng vật phẩm thường (Vanilla) để tác động lên quái Tu Tiên! Hãy dùng vũ khí Tu Tiên."

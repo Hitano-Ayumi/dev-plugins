@@ -1,0 +1,64 @@
+# ==============================================================
+# Tâm Pháp Thụ Động & Tụ Linh Trận (Hook TuTienCore + Attributes)
+# ==============================================================
+
+# Tụ Linh Trận (Active Buff toàn Tông Môn)
+TuLinhTran:
+  RequiredSectLevel: 3
+  CostLinhThach: 150
+  CostMoney: 300000.0
+  DurationSeconds: 1800
+  CooldownSeconds: 7200
+  LinhKhiMultiplier: 2.0
+  ContributionMultiplier: 1.5
+  BonusLinhKhiPerMinute: 25
+  BossBarTitle: "&#48FB6A✦ &fTụ Linh Trận &#A6FB8C<sect_name> &8| &b+x2 Linh Khí &8| &e<time>"
+
+# Khoảng thời gian (giây) phát Linh Khí thụ động từ Hấp Linh Đại Pháp & Tụ Linh Trận
+LinhKhiPulseSeconds: 60
+
+# 4 Tâm Pháp Thụ Động (nâng cấp bằng Quỹ Tông Môn)
+TamPhap:
+  luyen_the:
+    Name: "&#FF8FA3&lThái Cổ Luyện Thể Quyết"
+    Icon: "GOLDEN_APPLE"
+    Type: "MAX_HEALTH"
+    Description:
+      - "&7Cường hóa nhục thân, tăng &cMáu Tối Đa"
+      - "&7cho toàn bộ đệ tử trong Tông Môn."
+    Values: [2.0, 4.0, 7.0, 10.0, 15.0]
+    CostMoney: [200000.0, 500000.0, 1200000.0, 2500000.0, 5000000.0]
+    CostLinhThach: [80, 200, 450, 900, 1600]
+
+  kiem_y:
+    Name: "&#FACC15&lKiếm Ý Phá Thiên Quyết"
+    Icon: "NETHERITE_SWORD"
+    Type: "ATTACK_DAMAGE"
+    Description:
+      - "&7Ngưng tụ kiếm ý, tăng &6Sát Thương Cận Chiến"
+      - "&7cho toàn bộ đệ tử trong Tông Môn."
+    Values: [1.0, 2.0, 3.5, 5.5, 8.0]
+    CostMoney: [250000.0, 650000.0, 1500000.0, 3200000.0, 6500000.0]
+    CostLinhThach: [100, 250, 550, 1100, 2000]
+
+  huyen_vu:
+    Name: "&#8CC9FB&lHuyền Vũ Hộ Thể Công"
+    Icon: "SHIELD"
+    Type: "ARMOR"
+    Description:
+      - "&7Hộ thể cương khí, tăng &bChỉ Số Phòng Thủ"
+      - "&7cho toàn bộ đệ tử trong Tông Môn."
+    Values: [1.0, 2.0, 3.0, 4.5, 6.0]
+    CostMoney: [200000.0, 500000.0, 1200000.0, 2500000.0, 5000000.0]
+    CostLinhThach: [80, 200, 450, 900, 1600]
+
+  hap_linh:
+    Name: "&#48FB6A&lHấp Linh Đại Pháp"
+    Icon: "AMETHYST_CLUSTER"
+    Type: "LINH_KHI_PULSE"
+    Description:
+      - "&7Hấp thụ linh khí thiên địa, tự động cộng"
+      - "&bLinh Khí (TuTienCore) &7mỗi phút cho đệ tử online."
+    Values: [5.0, 12.0, 22.0, 35.0, 55.0]
+    CostMoney: [300000.0, 750000.0, 1800000.0, 3800000.0, 7500000.0]
+    CostLinhThach: [120, 300, 650, 1300, 2400]

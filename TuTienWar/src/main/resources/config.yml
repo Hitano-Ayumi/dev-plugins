@@ -1,0 +1,174 @@
+# ==============================================================
+# TuTienWar - Addon Tông Môn Chiến cho TuTienCore (SMP 3FMC)
+# Gắn trực tiếp vào hệ thống /tongmon sẵn có của TuTienCore!
+# ==============================================================
+
+# Chế độ Beta / Chỉ cho phép Mod được chỉ định test trên server chính
+# Khi bật true: CHỈ người có quyền 'tutienwar.tester' (hoặc OP) mới dùng được /tmwar,
+# nhìn thấy Title/BossBar/Thông báo War và tham gia chiếm trụ. Người chơi thường hoàn toàn không thấy gì!
+# Khi test xong muốn mở cho ALL PLAYER: đổi thành false rồi gõ /tmwaradmin reload.
+Testing:
+  TesterOnlyMode: true
+
+# Lệnh dịch chuyển nhanh tới đấu trường từ GUI /tmwar (VD: "warp war")
+WarpCommand: "warp war"
+
+# Lưu trữ thống kê chiến tích & lịch sử (ưu tiên ProtocolBaseData + JSON backup)
+Storage:
+  UseProtocolBaseData: true
+
+# Quy tắc PvP & Bảo vệ đồ
+PvP:
+  # Chống đánh nhầm đồng môn (cùng Tông Môn TuTienCore)
+  BlockFriendlyFireAlways: true
+  # Giữ đồ & kinh nghiệm khi chết trong trận War / vùng chiến (chống mất đồ MMOItems/Donate)
+  KeepInventoryInWar: true
+  # Chống farm điểm hạ gục cùng 1 người chơi liên tục (giây)
+  AntiFarmKillCooldownSeconds: 60
+  # Thế giới được phép tính điểm Loạn Chiến / Chiến 1v1 (để trống = mọi thế giới cho 1v1)
+  WarWorlds:
+    - "biCanh"
+    - "smp"
+  # Chặn tuyệt đối bắn cung, nỏ, đinh ba, bóng tuyết, thuốc ném... từ các khu an toàn nhìn xuống khu War
+  # NoProjectileWorlds để trống [] = áp dụng mọi thế giới
+  NoProjectileWorlds:
+    - "biCanh"
+  NoProjectileRegions:
+    - "safe"
+    - "spawn"
+  # Khóa cứng không cho bay (/fly) khi đứng trong các region đấu trường hoặc đang tham chiến
+  NoFlyWorlds:
+    - "biCanh"
+  NoFlyRegions:
+    - "war"
+    - "chiemtongmon"
+  NoFlyInActiveWar: true
+
+# Chế độ 1: Chiếm Linh Mạch / Cứ Điểm (Capture Zone / KOTH - gắn TimeEvents 07h/14h/21h)
+Capture:
+  World: "biCanh"
+  Region: "chiemtongmon"
+  DurationSeconds: 900
+  # Số giây giữ trụ liên tục không bị tranh chấp để chiếm trọn ngay lập tức (0 = chỉ tính điểm tới hết giờ)
+  InstantCaptureSeconds: 180
+  PointsPerHoldSecond: 2
+  PointsPerKillInZone: 15
+  PointsPerKillOutsideZone: 5
+
+# Chế độ 2: Thách Đấu Tông Môn 1v1 (Chiến Thư)
+Duel:
+  ChallengeExpireSeconds: 120
+  DurationSeconds: 600
+  CooldownSeconds: 1800
+  MinOnlinePerSide: 1
+  PointsPerKill: 10
+  AllowWager: true
+  MaxWagerMoney: 5000000.0
+  MaxWagerLinhThach: 2000
+
+# Chế độ 3: Loạn Chiến Tông Môn (Free-for-All Event toàn server)
+FFA:
+  World: "biCanh"
+  # Để "" = đấu toàn bộ world phía trên; nhập tên 1 region WorldGuard (VD: "dautruong") = CHỈ tính điểm & giữ đồ trong region đó!
+  ArenaRegion: ""
+  # Vùng nóng x2 điểm bên trong đấu trường (để "" để tắt)
+  BonusRegion: "hotzone"
+  DurationSeconds: 900
+  PointsPerKill: 10
+  PointsPerKillInBonusRegion: 20
+  # Đứng trong Hotzone dùng Cung/Nỏ hạ gục sẽ KHÔNG được tính điểm FFA (chống camp bow farm x2 điểm)
+  NoBowPointsInHotzone: true
+
+# Chuỗi Hạ Gục (Kill Streak)
+KillStreak:
+  Milestones:
+    3:
+      Title: "&#FFD700&lTAM LIÊN TRẢM"
+      BonusPoints: 5
+    5:
+      Title: "&#FF8FA3&lSÁT THẦN GIÁNG THẾ"
+      BonusPoints: 10
+    8:
+      Title: "<grad:#FFD700:#FF4D6D>&lVÔ ĐỊCH THIÊN HẠ</grad>"
+      BonusPoints: 20
+
+# Phần thưởng (áp dụng cho Chiếm Linh Mạch / Loạn Chiến / Thắng 1v1)
+# Power được cộng THẲNG vào GuildData.stats.power của TuTienCore!
+Rewards:
+  Capture:
+    Top1:
+      GuildPower: 200
+      MemberMoney: 150000.0
+      MemberLinhThach: 30
+      MemberLinhKhi: 500
+      # Lệnh console tùy chọn phát thêm cho từng thành viên thắng (VD: "mi give CONSUMABLE DNC1 %player_name% 1" hoặc "roundcrates givekey %player_name% Gem 1")
+      Commands: []
+    Top2:
+      GuildPower: 100
+      MemberMoney: 80000.0
+      MemberLinhThach: 15
+      MemberLinhKhi: 250
+      Commands: []
+    Top3:
+      GuildPower: 50
+      MemberMoney: 40000.0
+      MemberLinhThach: 8
+      MemberLinhKhi: 120
+      Commands: []
+  FFA:
+    Top1:
+      GuildPower: 180
+      MemberMoney: 120000.0
+      MemberLinhThach: 25
+      MemberLinhKhi: 400
+      Commands: []
+    Top2:
+      GuildPower: 90
+      MemberMoney: 60000.0
+      MemberLinhThach: 12
+      MemberLinhKhi: 200
+      Commands: []
+    Top3:
+      GuildPower: 45
+      MemberMoney: 30000.0
+      MemberLinhThach: 6
+      MemberLinhKhi: 100
+      Commands: []
+  Duel:
+    WinGuildPower: 120
+    LoseGuildPower: -25
+    WinMemberMoney: 50000.0
+    WinMemberLinhThach: 10
+    WinMemberLinhKhi: 200
+    WinCommands: []
+  MVP:
+    Money: 100000.0
+    LinhThach: 25
+    LinhKhi: 400
+    Commands: []
+
+# Buff Bá Chủ dành cho Tông Môn vô địch Chiếm Linh Mạch / Loạn Chiến
+OverlordBuff:
+  Enabled: true
+  Glowing: true
+  # Màu viền phát sáng: RED, DARK_RED, GOLD, YELLOW, GREEN, DARK_GREEN, AQUA, DARK_AQUA, BLUE, LIGHT_PURPLE, DARK_PURPLE, WHITE
+  GlowColor: "RED"
+  Aura:
+    Enabled: true
+    # Kiểu hào quang xung quanh: BLOOD_LOTUS, CRIMSON_SPIRAL, BLOOD_CROWN, IMPERIAL_GOLD, SOVEREIGN_SPARK, CELESTIAL_JADE, NONE
+    # Dùng /tmwaradmin aura <kiểu> [màu] trong game để xem thử trực tiếp, hoặc /tmwaradmin aura set <kiểu> [màu] để đổi ngay!
+    Style: "CRIMSON_SPIRAL"
+    TickInterval: 4
+    # Tùy chọn ghi đè màu hạt particle bằng mã Hex (để "" sẽ tự lấy màu chuẩn theo từng kiểu Aura)
+    PrimaryHex: ""
+    SecondaryHex: ""
+  DurationSeconds: 7200
+  BonusMaxHealth: 6.0
+  BonusAttackDamage: 2.5
+  LinhKhiPulseSeconds: 60
+  BonusLinhKhiPerPulse: 35
+
+# Giao diện GUI chuẩn 3FMC
+Gui:
+  AnimatedBorder: true
+  BorderTickInterval: 4

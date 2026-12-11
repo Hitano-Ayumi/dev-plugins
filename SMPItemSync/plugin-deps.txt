@@ -1,0 +1,3 @@
+MMOItems*.jar
+MythicLib*.jar
+ParadoxEnchant*.jar

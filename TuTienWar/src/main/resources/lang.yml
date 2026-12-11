@@ -1,0 +1,66 @@
+# ==============================================================
+# TuTienWar - Ngôn ngữ Tông Môn Chiến chuẩn Tu Tiên 3FMC
+# ==============================================================
+Prefix: "&8(&#FF8FA3&lᴛ&#FF9D99&lô&#FFAB8F&lɴ&#FFB985&lɢ &#FFC77B&lᴍ&#FFD571&lô&#FFE367&lɴ &#F0F06A&lᴄ&#D4F66A&lʜ&#B0FA6A&lɪ&#84FB6A&lế&#48FB6A&lɴ&8) &f"
+
+Common:
+  NoPermission: "&#FF8FA3✘ &fĐạo hữu không có quyền thi triển lệnh này!"
+  PlayerOnly: "&#FF8FA3✘ &fLệnh này chỉ dành cho tu sĩ trong game!"
+  NotInGuild: "&#FF8FA3✘ &fĐạo hữu chưa gia nhập Tông Môn nào! Hãy dùng &e/tongmon &ftrước."
+  LeaderOnly: "&#FF8FA3✘ &fChỉ &6Tông Chủ &fhoặc &ePhó Tông Chủ &fmới có quyền thực hiện thao tác này!"
+  GuildNotFound: "&#FF8FA3✘ &fKhông tìm thấy Tông Môn mang tên &e<guild>&f!"
+  Reloaded: "&#9BE8B0✔ &fĐã tải lại cấu hình &aTuTienWar&f!"
+  FriendlyFireBlocked: "&#FF8FA3✘ &fKhông thể tấn công đồng môn trong cùng Tông Môn!"
+  KeepInvSaved: "&#48FB6A✦ &fHộ Mệnh Pháp Trận đã bảo vệ toàn bộ vật phẩm của bạn khi tử trận trong Tông Môn Chiến!"
+  NoProjectileBlocked: "&#FF8FA3✘ &fCấm bắn cung hoặc ném vật phẩm từ khu vực an toàn &e<region>&f!"
+  NoFlyBlocked: "&#FF8FA3✘ &fKhông thể bay trong khu vực chiến đấu &e<region>&f!"
+
+Event:
+  AlreadyRunning: "&#FF8FA3✘ &fHiện đang có sự kiện Tông Môn Chiến diễn ra! Hãy kết thúc trước khi mở trận mới."
+  CaptureStart:
+    - "&8&m----------------------------------------------"
+    - " <grad:#FF8FA3:#FFD700>&l⚔ CHIẾM LINH MẠCH — TÔNG MÔN CHIẾN ⚔</grad>"
+    - " &#67E8F9▸ &fKhu vực: &e<world> / <region> &8| &fThời lượng: &a<time>"
+    - " &#67E8F9▸ &fDùng &a/tmwar &fhoặc &e/<warp> &fđể tham chiến ngay!"
+    - " &#67E8F9▸ &fLuật: &#9BE8B0Tắt đánh nhầm đồng môn &8| &#9BE8B0Giữ đồ khi tử trận"
+    - "&8&m----------------------------------------------"
+  FFAStart:
+    - "&8&m----------------------------------------------"
+    - " <grad:#FF8FA3:#C9BAFF>&l⚔ LOẠN CHIẾN TÔNG MÔN TOÀN SERVER ⚔</grad>"
+    - " &#67E8F9▸ &fĐấu trường: &e<world> &8(Vùng x2 điểm: &c<region>&8)"
+    - " &#67E8F9▸ &fThời lượng: &a<time> &8| &fDùng &a/tmwar &fđể xem tỉ số!"
+    - "&8&m----------------------------------------------"
+  CaptureEndWinner: "&8[&#FFD700&lʙá ᴄʜủ ᴛôɴɢ ᴍôɴ&8] &fTông Môn &#48FB6A&l<guild> &fđã đại thắng &e<mode> &fvới &e<score> điểm&f! Nhận danh hiệu &6Bá Chủ &f& &b+<power> Chiến Lực&f!"
+  EventEndNoWinner: "&8[&#FFC98A&lᴛôɴɢ ᴍôɴ ᴄʜɪếɴ&8] &fSự kiện &e<mode> &fđã kết thúc (chưa có Tông Môn nào ghi điểm)."
+  MVPBroadcast: "&8[&#FF8FA3&lᴍᴠᴘ ꜱáᴛ ᴛʜủ&8] &fĐạo hữu &#FFD700&l<player> &8(&a<guild>&8) &fđạt danh hiệu &cĐệ Nhất Sát Thủ &fvới &e<kills> mạng hạ gục&f!"
+  KillBroadcast: "&8[&#FF8FA3&lᴄʜɪếɴ ᴛíᴄʜ&8] &e<killer> &8(&a<kguild>&8) &fđã trảm &c<victim> &8(&c<vguild>&8) &e+<pts> điểm!"
+  KillStreakBroadcast: "&8[&#FFD700&lʟɪêɴ ᴛʀảᴍ&8] &e<player> &8(&a<guild>&8) &fđạt <title> &8(&c<streak> mạng liên tiếp&8, &e+<bonus>đ&8)!"
+  AntiFarmBlocked: "&#FFC98A⏳ &fCơ chế &eChống Farm Mạng&f: Bạn vừa hạ &e<victim> &fgần đây! Hãy chờ &c<time>s &fhoặc hạ đối thủ khác để tiếp tục nhận điểm."
+  FFAHotzoneBowBlocked: "&#FFC98A⚠ &fĐứng trong &cHotzone &fdùng &eCung/Nỏ &fsẽ &ckhông được tính điểm &fLoạn Chiến! Hãy áp sát cận chiến hoặc rời khỏi Hotzone."
+
+# Hiệu ứng Title hiện giữa màn hình khi sự kiện bắt đầu / kết thúc
+Titles:
+  CaptureStart:
+    Title: "<grad:#FF8FA3:#FFD700>&l⚔ CHIẾM LINH MẠCH ⚔</grad>"
+    Subtitle: "&fDùng &a/tmwar &fhoặc &e/<warp> &fđể tham chiến! &8(&e<time>&8)"
+  FFAStart:
+    Title: "<grad:#FF8FA3:#C9BAFF>&l⚔ LOẠN CHIẾN TÔNG MÔN ⚔</grad>"
+    Subtitle: "&fToàn server giao tranh tại &e<world>&f! &8(&e<time>&8)"
+  DuelStart:
+    Title: "<grad:#FF8FA3:#FFD700>&l⚔ TÔNG MÔN CHIẾN 1v1 ⚔</grad>"
+    Subtitle: "&#48FB6A<guildA> &fVS &#FF8FA3<guildB> &8(&e<time>&8)"
+  Victory:
+    Title: "<grad:#FFD700:#48FB6A>&l✦ BÁ CHỦ TÔNG MÔN ✦</grad>"
+    Subtitle: "&#48FB6A&l<guild> &fđại thắng &e<mode>&f!"
+
+Duel:
+  SameGuild: "&#FF8FA3✘ &fKhông thể gửi Chiến Thư cho chính Tông Môn của mình!"
+  InDuelAlready: "&#FF8FA3✘ &fMột trong hai Tông Môn đang trong trận Thách Đấu 1v1!"
+  OnCooldown: "&#FF8FA3✘ &fTông Môn đang hồi chiến ý, vui lòng chờ &e<time>&f!"
+  NotEnoughOnline: "&#FF8FA3✘ &fMỗi bên cần ít nhất &e<min> &fđệ tử trực tuyến để khai chiến!"
+  NotEnoughWager: "&#FF8FA3✘ &fĐạo hữu không đủ tài nguyên cược (&a<money>$ &8| &#8CC9FB<lt> LT&f)!"
+  Sent: "&8[&#FF8FA3&lᴄʜɪếɴ ᴛʜư&8] &fTông Môn &#48FB6A<attacker> &fđã gửi Chiến Thư 1v1 tới &#FF8FA3<defender>&f! <wager>&7(Gõ &e/tmwar accept <attacker> &7trong <sec>s)"
+  NoChallenge: "&#FF8FA3✘ &fKhông có Chiến Thư hợp lệ nào từ &e<attacker>&f!"
+  Started: "&8[&#FF8FA3&lᴛʜáᴄʜ đấᴜ 1v1&8] &fTrận đấu giữa &#48FB6A<guildA> &fvà &#FF8FA3<guildB> &fđã BẮT ĐẦU (&e<time>&f)!"
+  WinBroadcast: "&8[&#FFD700&lᴋếᴛ ᴛʜúᴄ 1v1&8] &fTông Môn &#48FB6A<winner> &fchiến thắng &#FF8FA3<loser> &f(&e<scoreW> - <scoreL>&f)! &b+<power> Chiến Lực!"
+  DrawBroadcast: "&8[&#FFC98A&lᴋếᴛ ᴛʜúᴄ 1v1&8] &fTrận đấu giữa &e<guildA> &fvà &e<guildB> &fkết thúc HÒA &e<scoreA> - <scoreB>&f! Hoàn trả tiền cược."

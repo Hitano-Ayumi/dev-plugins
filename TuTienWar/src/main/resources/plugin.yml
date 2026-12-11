@@ -1,0 +1,48 @@
+name: TuTienWar
+version: '1.0.0'
+main: me.sfclog.tutienwar.Main
+api-version: '1.21'
+authors: [SMP-Dev]
+description: Addon Tông Môn Chiến (Chiếm Linh Mạch, Thách Đấu 1v1, Loạn Chiến & Buff Bá Chủ) tích hợp trực tiếp vào TuTienCore
+depend:
+  - TuTienCore
+softdepend:
+  - WorldGuard
+  - ProtocolBaseData
+  - ProtocolScore2
+  - Vault
+  - XConomy
+  - PlaceholderAPI
+
+commands:
+  tmwar:
+    description: Mở giao diện và điều khiển Tông Môn Chiến
+    usage: /tmwar [help]
+    aliases:
+      - war
+      - tongmonwar
+      - chiemtongmon
+  tmwaradmin:
+    description: Quản trị sự kiện Tông Môn Chiến (hỗ trợ TimeEvents)
+    usage: /tmwaradmin <start|stop|reload|overlord|info>
+    permission: tutienwar.admin
+    aliases:
+      - waradmin
+      - chiemtongmonadmin
+
+permissions:
+  tutienwar.use:
+    description: Quyền tham gia và xem GUI Tông Môn Chiến
+    default: true
+  tutienwar.tester:
+    description: Quyền Mod/Tester được phép test khi bật chế độ Testing.TesterOnlyMode
+    default: op
+  tutienwar.admin:
+    description: Quyền điều hành sự kiện Tông Môn Chiến
+    default: op
+  tutienwar.bypass.safezone:
+    description: Bỏ qua chặn bắn cung/ném vật phẩm ở vùng NoProjectileRegions
+    default: op
+  tutienwar.bypass.fly:
+    description: Bỏ qua khóa bay cứng ở vùng NoFlyRegions
+    default: op
