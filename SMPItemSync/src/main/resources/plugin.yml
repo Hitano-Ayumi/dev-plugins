@@ -1,9 +1,9 @@
 name: SMPItemSync
-version: '1.2.0'
+version: '1.5.0'
 main: me.sfclog.smpitemsync.Main
 api-version: '1.21'
 authors: [SMP-Dev]
-description: ParadoxEnchant revision sync, Linh Khi pill blocker, and Anti-Vanilla Custom Mob protection
+description: ParadoxEnchant revision sync, Linh Khi pill blocker, Anti-Vanilla Custom Mob & War PvP & Vanilla Elytra protection
 depend:
   - MMOItems
   - MythicLib
@@ -11,6 +11,8 @@ softdepend:
   - ParadoxEnchant
   - MyThatMobs2
   - MythicMobs
+  - MagicPacks
+  - packetevents
 commands:
   smpitemsync:
     description: Reload SMPItemSync configuration
@@ -25,4 +27,13 @@ permissions:
     default: false
   smpitemsync.bypass.antivanilla:
     description: Bypass anti-vanilla custom mob damage check
+    default: false
+  smpitemsync.bypass.antivanillapvp:
+    description: Bypass anti-vanilla War PvP damage check
+    default: false
+  smpitemsync.bypass.elytra:
+    description: Bypass elytra block check
+    default: false
+  smpitemsync.bypass.mobility:
+    description: Bypass War Spear/Lunge and Riptide Trident block check
     default: false

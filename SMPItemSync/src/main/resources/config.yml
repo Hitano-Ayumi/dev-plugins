@@ -22,10 +22,9 @@ BlockedConsumables:
 # Quyền vượt qua: 'smpitemsync.bypass.antivanilla' (mặc định tắt kể cả OP để Admin tự test được ngay).
 AntiVanillaCustomMob:
   Enabled: true
-  # Các thế giới áp dụng (không phân biệt hoa/thường). Dùng "*" nếu muốn chặn trên tất cả thế giới.
+  # Các thế giới áp dụng (không phân biệt hoa/thường). Mặc định "*" = bảo vệ quái custom ở MỌI thế giới (không ảnh hưởng quái thường ở smp).
   Worlds:
-    - mapChinh
-    - biCanh
+    - "*"
   # Chặn cả các loại MMOItems không phải vũ khí (nguyên liệu, đá quý, tiêu hao...) khi cầm đánh quái
   BlockedMMOTypes:
     - MATERIAL
@@ -46,8 +45,53 @@ AntiVanillaCustomMob:
   # Chặn cần câu Vanilla kéo quái custom và dùng vật phẩm Vanilla (dây buộc, bảng tên, bật lửa...) lên quái custom
   BlockVanillaInteract: true
 
+# 3. Chặn dùng Cánh Cứng (Elytra) bay lượn & đẩy pháo hoa
+# - Worlds: chỉ chặn Elytra Vanilla (vẫn cho dùng cánh MMOItems như Long Dực, Dực Xuân Phong tại mapChinh).
+# - BlockAllElytraWorlds: chặn TẤT CẢ Elytra (cả Vanilla lẫn MMOItems) lượn/pháo hoa tại khu War để tránh bay chiếm Linh Mạch!
+# Quyền vượt qua: 'smpitemsync.bypass.elytra' (mặc định false kể cả OP).
+BlockedVanillaElytra:
+  Enabled: true
+  Worlds:
+    - mapChinh
+    - biCanh
+  BlockAllElytraWorlds:
+    - biCanh
+
+# 4. Chặn dùng vật phẩm thường (Vanilla) để PvP đánh người chơi khác tại khu War (biCanh)
+# Cho phép toàn bộ vũ khí & kỹ năng Tu Tiên (MMOItems/MythicLib); chặn kiếm/rìu/mace/cung/nỏ/đinh ba/thuốc ném/TNT/cần câu/sói Vanilla.
+# Quyền vượt qua: 'smpitemsync.bypass.antivanillapvp' (mặc định false kể cả OP để Admin tự test được ngay).
+AntiVanillaWarPvP:
+  Enabled: true
+  Worlds:
+    - biCanh
+  # Cho phép đấm tay không trong PvP hay không (false = bắt buộc cầm vũ khí Tu Tiên mới gây sát thương PvP)
+  AllowUnarmed: false
+  # Nếu đặt true: cũng chặn đánh PvP nếu người tấn công đang mặc bất kỳ mảnh giáp Vanilla nào
+  BlockWhenWearingVanillaArmor: false
+  # Chặn TNT / Xe mìn TNT / End Crystal / Giường nổ / Respawn Anchor gây sát thương PvP
+  BlockExplosions: true
+  # Chặn thú cưng Vanilla (sói thuần hóa, golem do người chơi tạo...) đánh người chơi khác
+  BlockVanillaPets: true
+  # Chặn thuốc ném / thuốc tồn đọng Vanilla gây sát thương/hiệu ứng lên người chơi khác
+  BlockVanillaPotions: true
+  # Chặn cần câu Vanilla kéo người chơi khác
+  BlockVanillaFishingRod: true
+
+# 5. Chặn Cây Giáo 1.21.11 (Spear / Lunge spam lướt nhanh khi tắt đói) & Đinh Ba Riptide tại khu War (biCanh)
+# Quyền vượt qua: 'smpitemsync.bypass.mobility' (mặc định false kể cả OP để Admin tự test được ngay).
+BlockedWarMobility:
+  Enabled: true
+  Worlds:
+    - biCanh
+  BlockSpears: true
+  BlockRiptideTrident: true
+
 Messages:
   NoPermission: "&cBạn không có quyền sử dụng lệnh này!"
   Reloaded: "&#9BE8B0✔ &fĐã tải lại cấu hình SMPItemSync."
   BlockedConsumable: "&cĐan dược tăng Linh Khí này hiện đã bị khóa sử dụng!"
   BlockedVanillaMob: "&cKhông thể dùng vật phẩm thường (Vanilla) để tác động lên quái Tu Tiên! Hãy dùng vũ khí Tu Tiên."
+  BlockedVanillaPvP: "&cKhông thể dùng vật phẩm thường (Vanilla) để đánh người chơi khác tại khu War! Hãy dùng vũ khí Tu Tiên."
+  BlockedVanillaElytra: "&cKhông thể dùng Cánh Cứng (Elytra Vanilla) tại thế giới này!"
+  BlockedWarElytra: "&cKhông thể lượn Cánh (Elytra) tại khu vực Chiến Trường!"
+  BlockedWarMobility: "&cKhông thể sử dụng Cây Giáo (Lunge) hoặc Đinh Ba Riptide để lướt tại khu War!"

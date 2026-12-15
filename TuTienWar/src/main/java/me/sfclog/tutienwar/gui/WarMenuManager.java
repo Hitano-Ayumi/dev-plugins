@@ -2,6 +2,7 @@ package me.sfclog.tutienwar.gui;
 
 import me.sfclog.tutiencore.guild.GuildData;
 import me.sfclog.tutienwar.Main;
+import me.sfclog.tutienwar.manager.LinhMachManager;
 import me.sfclog.tutienwar.manager.WarEventManager;
 import me.sfclog.tutienwar.model.WarData;
 import me.sfclog.tutienwar.util.ItemUtil;
@@ -54,6 +55,7 @@ public class WarMenuManager {
 
         // Slot 4: Current Server Event Status + Quick Warp
         WarEventManager.ServerEvent ev = wm.getActiveEvent();
+        LinhMachManager.Session lmSession = plugin.getLinhMachManager().getActiveSession();
         List<String> evLore = new ArrayList<>();
         if (ev != null) {
             String mode = ev.mode == WarEventManager.ServerEventMode.CAPTURE ? "&#FFD700Chiếm Linh Mạch (KOTH)" : "&#FF8FA3Loạn Chiến Toàn Server";
@@ -64,16 +66,29 @@ public class WarMenuManager {
             evLore.add("&#67E8F9▸ &7Số Tông Môn ghi điểm: &e" + ev.guildScores.size());
             evLore.add("");
             evLore.add("&#48FB6A➜ &fClick để dịch chuyển ngay tới đấu trường!");
+        } else if (lmSession != null) {
+            long rem = Math.max(0L, (lmSession.endTime - System.currentTimeMillis()) / 1000L);
+            int effPct = (int) Math.round(lmSession.currentEfficiency * 100.0);
+            evLore.add("&#48FB6A● ĐANG DIỄN RA: " + lmSession.currentQuality.colorHex + "&l" + lmSession.currentQuality.displayName);
+            evLore.add("&#67E8F9▸ &7Đợt: &e" + lmSession.currentWave + "/" + lmSession.totalWaves
+                    + " &8| &7Vị trí: &e" + lmSession.currentSpot.displayName);
+            evLore.add("&#67E8F9▸ &7Tọa độ: &b" + lmSession.currentSpot.coordsText()
+                    + " &8(&7Hiệu suất: " + (lmSession.contested ? "&#FF4D6D" : "&a") + effPct + "%&8)");
+            evLore.add("&#67E8F9▸ &7Thời gian còn lại: &a" + TextUtil.formatDuration(rem));
+            evLore.add("");
+            evLore.add("&#48FB6A➜ &fClick để dịch chuyển ngay tới chiến trường!");
         } else {
             evLore.add("&7Hiện chưa có sự kiện toàn server nào.");
-            evLore.add("&#67E8F9▸ &7Lịch Chiếm Linh Mạch: &e07:00 &8| &e14:00 &8| &e21:00");
+            evLore.add("&#67E8F9▸ &7Lịch Chiếm Tông Môn: &e07:00 &8| &e14:00 &8| &e21:00");
+            evLore.add("&#67E8F9▸ &7Lịch Linh Mạch Giáng Thế: &a12:00 &8| &a18:00 &8| &a22:00");
             evLore.add("&#67E8F9▸ &7Luật: &#9BE8B0Tắt đánh nhầm đồng môn &8| &#9BE8B0Giữ đồ khi tử trận");
             evLore.add("");
             evLore.add("&#48FB6A➜ &fClick để tới khu vực đấu trường (&e/" + plugin.getConfig().getString("WarpCommand", "warp war") + "&f)");
         }
-        gui.setButton(4, ItemUtil.of(ev != null ? Material.BEACON : Material.CLOCK)
+        boolean anyActive = ev != null || lmSession != null;
+        gui.setButton(4, ItemUtil.of(anyActive ? Material.BEACON : Material.CLOCK)
                 .name("<grad:#FFD700:#FF8FA3>&l✦ Trạng Thái Chiến Trường ✦</grad>")
-                .glow(ev != null)
+                .glow(anyActive)
                 .lore(evLore).build(), e -> {
             player.closeInventory();
             String warpCmd = plugin.getConfig().getString("WarpCommand", "warp war");
@@ -179,6 +194,39 @@ public class WarMenuManager {
                         "",
                         "&#48FB6A➜ &fClick để xem"
                 ).build(), e -> openHistoryAndKillers(player));
+
+        // Slot 31: Linh Mạch Giáng Thế (Mode 4)
+        List<String> lmLore = new ArrayList<>();
+        if (lmSession != null) {
+            long rem = Math.max(0L, (lmSession.endTime - System.currentTimeMillis()) / 1000L);
+            long shiftRem = Math.max(0L, (lmSession.waveEndTime - System.currentTimeMillis()) / 1000L);
+            int effPct = (int) Math.round(lmSession.currentEfficiency * 100.0);
+            lmLore.add("&#48FB6A● ĐANG MỞ — Đợt " + lmSession.currentWave + "/" + lmSession.totalWaves);
+            lmLore.add("&#67E8F9▸ &7Phẩm chất: " + lmSession.currentQuality.colorHex + "&l" + lmSession.currentQuality.displayName);
+            lmLore.add("&#67E8F9▸ &7Vị trí: &e" + lmSession.currentSpot.displayName + " &8(&b" + lmSession.currentSpot.coordsText() + "&8)");
+            lmLore.add("&#67E8F9▸ &7Trạng thái: " + (lmSession.contested ? "&#FF4D6D&l⚔ TRANH CHẤP" : "&#48FB6A✦ Ổn Định")
+                    + " &8| &7Hiệu suất: &e" + effPct + "%");
+            lmLore.add("&#67E8F9▸ &7Còn lại: &a" + TextUtil.formatDuration(rem)
+                    + (lmSession.currentWave < lmSession.totalWaves ? " &8(&7Đổi sau: &b" + TextUtil.formatDuration(shiftRem) + "&8)" : ""));
+        } else {
+            lmLore.add("&7Sự kiện hấp thụ Linh Khí cực tốc tại Bí Cảnh!");
+            lmLore.add("&#67E8F9▸ &7Lịch dự kiến: &a12:00 &8| &a18:00 &8| &a22:00");
+            lmLore.add("&#67E8F9▸ &7Đứng trong vòng Trận Pháp, gõ &e/tuluyen");
+            lmLore.add("  &7hoặc &egiữ Shift 2 giây &7để ngồi tọa thiền.");
+            lmLore.add("&#67E8F9▸ &7Đánh cận chiến trực tiếp sẽ phá tọa thiền!");
+        }
+        lmLore.add("");
+        lmLore.add("&#48FB6A➜ &fClick để tới map War (&e/" + plugin.getConfig().getString("WarpCommand", "warp war") + "&f)");
+        gui.setButton(31, ItemUtil.of(lmSession != null ? Material.AMETHYST_CLUSTER : Material.END_CRYSTAL)
+                .name("<grad:#48FB6A:#55D6FF>&l✦ Linh Mạch Giáng Thế ✦</grad>")
+                .glow(lmSession != null)
+                .lore(lmLore).build(), e -> {
+            player.closeInventory();
+            String warpCmd = plugin.getConfig().getString("WarpCommand", "warp war");
+            if (warpCmd != null && !warpCmd.isBlank()) {
+                player.performCommand(warpCmd);
+            }
+        });
 
         gui.addCloseButton(40);
         gui.open(player);

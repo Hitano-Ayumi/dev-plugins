@@ -13,6 +13,10 @@ softdepend:
   - Vault
   - XConomy
   - PlaceholderAPI
+  - GSit
+  - PvPToggle
+  - MythicLib
+  - SmallEssentials2
 
 commands:
   tmwar:
@@ -45,4 +49,7 @@ permissions:
     default: op
   tutienwar.bypass.fly:
     description: Bỏ qua khóa bay cứng ở vùng NoFlyRegions
+    default: op
+  tutienwar.bypass.itemcooldown:
+    description: Bỏ qua thời gian hồi chiêu vật phẩm PvP ở map War
     default: op

@@ -13,6 +13,9 @@ Testing:
 # Lệnh dịch chuyển nhanh tới đấu trường từ GUI /tmwar (VD: "warp war")
 WarpCommand: "warp war"
 
+# Tự động đồng bộ trần Linh Lực & tốc độ Linh Khí của TuTienCore mỗi 2s (fix lỗi kẹt 0 Linh Lực sau khi đột phá / setcanhgioi mà không cần relog)
+FixTuTienCoreStatsSync: true
+
 # Lưu trữ thống kê chiến tích & lịch sử (ưu tiên ProtocolBaseData + JSON backup)
 Storage:
   UseProtocolBaseData: true
@@ -43,6 +46,22 @@ PvP:
     - "war"
     - "chiemtongmon"
   NoFlyInActiveWar: true
+  # Chặn lệnh /pvp và /pvptoggle trong các map War / sự kiện Linh Mạch
+  BlockPvPToggleCommands: true
+  # Chặn ném Ngọc Ender qua lại giữa Khu An Toàn (NoProjectileRegions) và Khu War
+  BlockPearlAcrossSafeZone: true
+  # Chặn tuyệt đối lệnh /back đưa người chơi quay lại các thế giới War (kể cả khi respawn về giường ở map smp)
+  BlockBackToWarWorlds: true
+  BlockBackToWorlds:
+    - "biCanh"
+  # Cooldown vật phẩm PvP trong map War (giây; đặt 0 = tắt)
+  ItemCooldownWorlds:
+    - "biCanh"
+  ItemCooldowns:
+    ENDER_PEARL: 15
+    WIND_CHARGE: 0
+    CHORUS_FRUIT: 0
+    ENCHANTED_GOLDEN_APPLE: 0
 
 # Chế độ 1: Chiếm Linh Mạch / Cứ Điểm (Capture Zone / KOTH - gắn TimeEvents 07h/14h/21h)
 Capture:
@@ -172,3 +191,169 @@ OverlordBuff:
 Gui:
   AnimatedBorder: true
   BorderTickInterval: 4
+
+# ==============================================================
+# Chế độ 4: LINH MẠCH GIÁNG THẾ (Ngồi tu luyện + War tranh đoạt)
+# Mọi thông số đều chỉnh tự do và ăn ngay khi chạy /tmwaradmin reload!
+# Lịch TimeEvents gợi ý (không đụng Câu Cá 00/05/10/15/20h & Chiếm Tông Môn 07/14/21h):
+#   12:00, 18:00, 22:00 -> lệnh: tmwaradmin linhmach autostart
+# ==============================================================
+LinhMach:
+  Enabled: true
+  World: "biCanh"
+  # Cho phép chạy song song với Chiếm Tông Môn / Loạn Chiến hay không (mặc định false để tránh đụng BossBar)
+  AllowOverlapWithWar: false
+  # Tổng thời lượng mặc định (900s = 15 phút), chia đều cho 3 đợt (mỗi đợt 300s = 5 phút)
+  DurationSeconds: 900
+  TotalWaves: 3
+  # Báo trước (giây) trước khi Linh Mạch dịch chuyển sang vị trí mới (Title + Chat + ActionBar + Sound)
+  PreShiftWarningSeconds: 30
+  # Số người chơi tối thiểu online khi chạy bằng lệnh tự động (autostart / TimeEvents). Lệnh /tmwaradmin linhmach start luôn ép chạy!
+  MinOnlineToStart: 2
+  # Bán kính mặc định khi dùng /tmwaradmin linhmach addspot <id> mà không nhập bán kính
+  DefaultRadius: 7.0
+  # Sai số độ cao Y cho phép tính đứng trong vòng (block)
+  VerticalTolerance: 6.0
+  # Nhịp cộng Bonus Linh Khí khi ngồi liên tục (giây). Đứng dậy hoặc bị đánh bật sẽ reset nhịp đang dở.
+  PulseSeconds: 15
+  # Giữ Shift liên tục (giây) trong vòng Linh Mạch để tự động ngồi tọa thiền (đặt 0 để tắt)
+  ShiftToSitSeconds: 2.0
+  # Khoảng cách tối đa (block) cho đòn cận chiến vật lý trực tiếp để đánh bật người đang ngồi
+  MeleeUnseatMaxDistance: 6.5
+  # Thời gian khóa ngồi lại (giây) sau khi bị đánh bật tọa thiền bằng cận chiến
+  MeleeUnseatCooldownSeconds: 6
+  # Ép bật PvPToggle nếu thế giới không nằm trong ignored-worlds của PvPToggle
+  ForceEnablePvPToggle: true
+  # Chống treo clone theo IP: tối đa số tài khoản cùng 1 IP được nhận bonus trong vòng (0 = tắt)
+  MaxAccountsPerIp: 1
+  # Trần tối đa số nhịp bonus/ngày cho mỗi người chơi (0 = tắt vì lịch sự kiện đã giới hạn)
+  DailyMaxBonusPulses: 0
+
+  # Trạng thái Tranh Chấp (>= 2 thế lực khác nhau trong vòng): vòng hóa đỏ & nhân hệ số này
+  ContestedMultiplier: 0.50
+  ContestedColorHex: "#FF4D6D"
+
+  # Chia loãng hiệu suất khi quá đông người ngồi cùng lúc (đẩy phần dư ra bảo kê vòng ngoài)
+  Dilution:
+    MaxOptimalSitters: 4
+    PerExtraSitter: 0.10
+    MinMultiplier: 0.40
+
+  # 3 Phẩm chất Linh Mạch (hệ số nhân, màu hạt particle & BossBar)
+  Qualities:
+    THUONG:
+      DisplayName: "Linh Mạch Thường"
+      Multiplier: 1.00
+      ColorHex: "#48FB6A"
+      BossBarColor: "GREEN"
+    TINH_KHIET:
+      DisplayName: "Linh Mạch Tinh Khiết"
+      Multiplier: 1.15
+      ColorHex: "#55D6FF"
+      BossBarColor: "BLUE"
+    THIEN_DIA:
+      DisplayName: "Thiên Địa Linh Mạch"
+      Multiplier: 1.40
+      ColorHex: "#FFD700"
+      BossBarColor: "YELLOW"
+
+  # Trọng số random phẩm chất cho từng đợt (Đợt 3 ưu tiên Thiên Địa Linh Mạch tạo cao trào phút cuối)
+  WaveWeights:
+    Wave1:
+      THUONG: 60
+      TINH_KHIET: 40
+      THIEN_DIA: 0
+    Wave2:
+      THUONG: 45
+      TINH_KHIET: 50
+      THIEN_DIA: 5
+    Wave3:
+      THUONG: 0
+      TINH_KHIET: 20
+      THIEN_DIA: 80
+    Default:
+      THUONG: 50
+      TINH_KHIET: 40
+      THIEN_DIA: 10
+
+  # Bảng Bonus mỗi nhịp 15s theo 15 Rank (quyền tutien.linhkhi.<rank>)
+  # Công thức mỗi nhịp: BaseCảnhGiới × RankBonusPer15s × HệSốPhẩmChất × HệSốTranhChấp × HệSốChiaLoãng
+  # Full 15p = 60 nhịp: default +7.7 Base (~3.7x AFK) -> vip14/candyking +15.0 Base (2.0x AFK)
+  RankBonusPer15s:
+    default: 0.1283
+    vip1: 0.1333
+    vip2: 0.1400
+    vip3: 0.1467
+    vip4: 0.1533
+    vip5: 0.1600
+    vip6: 0.1667
+    vip7: 0.1750
+    vip8: 0.1833
+    vip9: 0.1917
+    vip10: 0.2000
+    vip11: 0.2083
+    vip12: 0.2167
+    vip13: 0.2250
+    vip14: 0.2500
+    candyking: 0.2500
+
+  # Thưởng cho người Bảo Kê hạ đối thủ khác Tông Môn quanh vòng Linh Mạch
+  DefenderKillBonus:
+    Enabled: true
+    Radius: 25.0
+    # Tương đương bao nhiêu nhịp ngồi (2.0 = 30 giây ngồi, scale theo BaseCảnhGiới & Rank)
+    PulseEquivalent: 2.0
+    # Chống farm cùng 1 nạn nhân (giây)
+    AntiFarmSeconds: 60
+
+  # Hiển thị Cột Sáng Beacon 3D + Biển Tên Nổi + Vòng Trận Pháp tầm xa (an toàn với universespigot.yml, không phá block map)
+  Visuals:
+    Enabled: true
+    # Cột sáng kiểu Beacon cao vút (BlockDisplay phát sáng tối đa, nhìn thấy từ 250+ block, đổi đỏ ngay khi Tranh Chấp)
+    BeamEnabled: true
+    BeamHeight: 90.0
+    # Biển tên 3D nổi xuyên tường phía trên Linh Mạch (TextDisplay)
+    FloatingLabelEnabled: true
+    FloatingLabelHeight: 5.5
+    # Tầm nhìn hạt Vòng Trận Pháp & Xoắn Ốc (block, dùng force=true nên nhìn rõ từ rất xa)
+    ViewDistance: 180.0
+    ParticleTickInterval: 4
+    PillarHeight: 48.0
+    PillarSpiralRadius: 1.35
+
+  # Điểm xếp hạng Top cuối trận
+  Scoring:
+    PointsPerPulse: 10
+    PointsPerDefenderKill: 25
+
+  # Quà Top 1-2-3 cuối trận (kích cầu không lạm phát Tu Vi)
+  Rewards:
+    Top1:
+      GuildPower: 150
+      Money: 120000.0
+      LinhThach: 25
+      LinhKhi: 0
+      Commands: []
+    Top2:
+      GuildPower: 90
+      Money: 70000.0
+      LinhThach: 15
+      LinhKhi: 0
+      Commands: []
+    Top3:
+      GuildPower: 50
+      Money: 40000.0
+      LinhThach: 8
+      LinhKhi: 0
+      Commands: []
+
+  # Danh sách vị trí Linh Mạch (Spot Pool) - dùng /tmwaradmin linhmach addspot <id> [radius] [tên] để thêm trực tiếp trong game
+  Spots:
+    trung_tam:
+      DisplayName: "Đàn Tế Trung Tâm"
+      World: "biCanh"
+      X: 674.5
+      Y: 48.0
+      Z: 267.5
+      Radius: 7.0
+      Region: ""

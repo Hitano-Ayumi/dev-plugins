@@ -3,6 +3,7 @@ package me.sfclog.tutienwar.hook;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import me.sfclog.tutiencore.guild.GuildData;
 import me.sfclog.tutienwar.Main;
+import me.sfclog.tutienwar.manager.LinhMachManager;
 import me.sfclog.tutienwar.manager.WarEventManager;
 import me.sfclog.tutienwar.model.WarData;
 import me.sfclog.tutienwar.util.TextUtil;
@@ -40,18 +41,35 @@ public class PlaceholderHook extends PlaceholderExpansion {
         WarEventManager wm = plugin.getWarManager();
         WarData data = plugin.getWarData();
         WarEventManager.ServerEvent ev = wm.getActiveEvent();
+        LinhMachManager.Session lm = plugin.getLinhMachManager().getActiveSession();
 
         if (key.equals("status")) {
-            return ev != null ? "Đang diễn ra" : "Chưa bắt đầu";
+            return (ev != null || lm != null) ? "Đang diễn ra" : "Chưa bắt đầu";
         }
         if (key.equals("active_mode")) {
-            if (ev == null) return "Không có";
-            return ev.mode == WarEventManager.ServerEventMode.CAPTURE ? "Chiếm Linh Mạch" : "Loạn Chiến Tông Môn";
+            if (ev != null) {
+                return ev.mode == WarEventManager.ServerEventMode.CAPTURE ? "Chiếm Linh Mạch" : "Loạn Chiến Tông Môn";
+            }
+            if (lm != null) return "Linh Mạch Giáng Thế";
+            return "Không có";
         }
         if (key.equals("time_left")) {
-            if (ev == null) return "0s";
-            return TextUtil.formatDuration(Math.max(0L, (ev.endTime - System.currentTimeMillis()) / 1000L));
+            if (ev != null) return TextUtil.formatDuration(Math.max(0L, (ev.endTime - System.currentTimeMillis()) / 1000L));
+            if (lm != null) return TextUtil.formatDuration(Math.max(0L, (lm.endTime - System.currentTimeMillis()) / 1000L));
+            return "0s";
         }
+
+        // ==================== LINH MACH PLACEHOLDERS ====================
+        if (key.equals("linhmach_active")) return lm != null ? "true" : "false";
+        if (key.equals("linhmach_spot")) return (lm != null && lm.currentSpot != null) ? lm.currentSpot.displayName : "Chưa mở";
+        if (key.equals("linhmach_coords")) return (lm != null && lm.currentSpot != null) ? lm.currentSpot.coordsText() : "---";
+        if (key.equals("linhmach_quality")) return (lm != null && lm.currentQuality != null) ? lm.currentQuality.displayName : "---";
+        if (key.equals("linhmach_wave")) return lm != null ? (lm.currentWave + "/" + lm.totalWaves) : "0/0";
+        if (key.equals("linhmach_time")) return lm != null ? TextUtil.formatDuration(Math.max(0L, (lm.endTime - System.currentTimeMillis()) / 1000L)) : "0s";
+        if (key.equals("linhmach_shift_time")) return lm != null ? TextUtil.formatDuration(Math.max(0L, (lm.waveEndTime - System.currentTimeMillis()) / 1000L)) : "0s";
+        if (key.equals("linhmach_contested")) return lm != null ? (lm.contested ? "Đang tranh chấp" : "Ổn định") : "---";
+        if (key.equals("linhmach_sitters")) return lm != null ? String.valueOf(lm.activeSitters) : "0";
+        if (key.equals("linhmach_efficiency")) return lm != null ? (Math.round(lm.currentEfficiency * 100.0) + "%") : "0%";
         if (key.equals("overlord_sect")) {
             return data.isOverlordActive() ? data.overlordGuildName : "Chưa có Bá Chủ";
         }

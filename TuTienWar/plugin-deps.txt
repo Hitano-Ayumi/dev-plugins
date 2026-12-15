@@ -6,3 +6,6 @@ PlaceholderAPI-2.11.7.jar
 Vault.jar
 worldguard-bukkit-*.jar
 FastAsyncWorldEdit-*.jar
+GSit-3.2.0.jar
+PvPToggle-2.0.0.jar
+MythicLib-dist-*.jar

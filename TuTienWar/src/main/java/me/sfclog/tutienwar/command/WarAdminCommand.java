@@ -2,6 +2,7 @@ package me.sfclog.tutienwar.command;
 
 import me.sfclog.tutiencore.guild.GuildData;
 import me.sfclog.tutienwar.Main;
+import me.sfclog.tutienwar.manager.LinhMachManager;
 import me.sfclog.tutienwar.manager.OverlordBuffManager;
 import me.sfclog.tutienwar.manager.OverlordBuffManager.AuraStyle;
 import me.sfclog.tutienwar.manager.WarEventManager;
@@ -25,7 +26,7 @@ import java.util.Map;
 public class WarAdminCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBS = List.of(
-            "start", "stop", "reload", "overlord", "aura", "clearkills", "resetdata",
+            "start", "stop", "linhmach", "reload", "overlord", "aura", "clearkills", "resetdata",
             "setzone", "setffa", "sethotzone", "debug", "info"
     );
     private final Main plugin;
@@ -61,17 +62,32 @@ public class WarAdminCommand implements CommandExecutor, TabCompleter {
                     ok = plugin.getWarManager().startCapture(null, customSec);
                 } else if (args[1].equalsIgnoreCase("ffa") || args[1].equalsIgnoreCase("loanchien")) {
                     ok = plugin.getWarManager().startFFA(customSec);
+                } else if (args[1].equalsIgnoreCase("linhmach") || args[1].equalsIgnoreCase("lm")) {
+                    handleLinhMachStart(sender, customSec, true);
+                    return true;
                 } else {
-                    sender.sendMessage(TextUtil.comp(plugin.getLang().prefix() + "&cChế độ không hợp lệ! Dùng &ecapture &choặc &effa&c."));
+                    sender.sendMessage(TextUtil.comp(plugin.getLang().prefix() + "&cChế độ không hợp lệ! Dùng &ecapture&c, &effa &choặc &elinhmach&c."));
                     return true;
                 }
                 if (!ok) plugin.getLang().send(sender, "Event.AlreadyRunning");
             }
             case "stop" -> {
                 boolean award = args.length >= 2 && args[1].equalsIgnoreCase("award");
-                plugin.getWarManager().stopServerEvent(award);
-                sender.sendMessage(TextUtil.comp(plugin.getLang().prefix() + "&#9BE8B0✔ &fĐã kết thúc sự kiện Tông Môn Chiến (" + (award ? "có phát thưởng" : "hủy không thưởng") + ")."));
+                boolean stoppedAny = false;
+                if (plugin.getWarManager().getActiveEvent() != null) {
+                    plugin.getWarManager().stopServerEvent(award);
+                    stoppedAny = true;
+                }
+                if (plugin.getLinhMachManager().isActive()) {
+                    plugin.getLinhMachManager().stop(award);
+                    stoppedAny = true;
+                }
+                sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                        + (stoppedAny
+                        ? "&#9BE8B0✔ &fĐã kết thúc sự kiện đang chạy (" + (award ? "có phát thưởng" : "hủy không thưởng") + ")."
+                        : "&#FFC98Aℹ &fHiện không có sự kiện nào đang diễn ra.")));
             }
+            case "linhmach", "lm" -> handleLinhMach(sender, args);
             case "overlord" -> {
                 if (args.length < 2 || args[1].equalsIgnoreCase("clear")) {
                     plugin.getOverlordBuffManager().clearOverlord();
@@ -89,6 +105,7 @@ public class WarAdminCommand implements CommandExecutor, TabCompleter {
             case "reload" -> {
                 plugin.reloadConfig();
                 plugin.getLang().load();
+                plugin.getLinhMachManager().reloadConfigValues();
                 plugin.getOverlordBuffManager().restartAuraTask();
                 plugin.getOverlordBuffManager().refreshAllOnline();
                 plugin.getLang().send(sender, "Common.Reloaded");
@@ -204,14 +221,15 @@ public class WarAdminCommand implements CommandExecutor, TabCompleter {
             }
             case "info" -> {
                 boolean testerOnly = plugin.getConfig().getBoolean("Testing.TesterOnlyMode", false);
+                var h = plugin.getLinhMachHooks();
                 sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
-                        + "&fTuTienCore Guilds: &a" + plugin.getTuTienBridge().getAllGuilds().size()
+                        + "&fGuilds: &a" + plugin.getTuTienBridge().getAllGuilds().size()
                         + " &8| &fMode: " + (testerOnly ? "&eTESTER-ONLY" : "&aALL-PLAYER")
-                        + " &8| &fAura: &c" + plugin.getOverlordBuffManager().getConfiguredStyle().name()
-                        + "/" + OverlordBuffManager.glowColorName(plugin.getOverlordBuffManager().getConfiguredGlowColor())
                         + " &8| &fWG: " + (plugin.getWorldGuardHook().isReady() ? "&aOK" : "&cOFF")
-                        + " &8| &fVault: " + (plugin.getEconomyHooks().hasVault() ? "&aOK" : "&cOFF")
-                        + " &8| &fBaseData: " + (plugin.getStorage().isUsingBaseData() ? "&aOK" : "&eJSON")));
+                        + " &8| &fGSit: " + (h.isGsitReady() ? "&aOK" : "&cOFF")
+                        + " &8| &fMLib: " + (h.isMythicLibReady() ? "&aOK" : "&cOFF")
+                        + " &8| &fPvPToggle: " + (h.isPvpToggleReady() ? "&aOK" : "&cOFF")
+                        + " &8| &fSpots: &b" + plugin.getLinhMachManager().getSpots().size()));
             }
             default -> {
                 sender.sendMessage(TextUtil.comp(plugin.getLang().prefix() + "&cLệnh không hợp lệ!"));
@@ -488,9 +506,164 @@ public class WarAdminCommand implements CommandExecutor, TabCompleter {
         return null;
     }
 
+    // ==================== LINH MACH SUBCOMMAND ====================
+
+    private void handleLinhMach(CommandSender sender, String[] args) {
+        LinhMachManager lm = plugin.getLinhMachManager();
+        if (args.length < 2 || args[1].equalsIgnoreCase("help")) {
+            sender.sendMessage(TextUtil.comp("&8&m--------&r &#48FB6A&lQuản Trị Linh Mạch Giáng Thế &8&m--------"));
+            sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin linhmach start [giây] &7- Mở ngay (bỏ qua min online)"));
+            sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin linhmach autostart [giây] &7- Mở theo lịch TimeEvents (check min online)"));
+            sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin linhmach stop [award|cancel] &7- Kết thúc sự kiện"));
+            sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin linhmach nextspot &7- Đổi ngay sang vị trí / đợt tiếp theo"));
+            sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin linhmach addspot <id> [radius] [tên...] &7- Thêm điểm tại vị trí đứng"));
+            sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin linhmach removespot <id> &7- Xóa điểm Linh Mạch"));
+            sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin linhmach listspots &7- Xem danh sách điểm Linh Mạch"));
+            sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin linhmach info &7- Xem trạng thái Linh Mạch hiện tại"));
+            sender.sendMessage(TextUtil.comp("&8&m----------------------------------------------"));
+            return;
+        }
+
+        String action = args[1].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "start", "autostart" -> {
+                boolean force = action.equals("start");
+                long customSec = 0L;
+                if (args.length >= 3) {
+                    try { customSec = Long.parseLong(args[2]); } catch (NumberFormatException ignored) {}
+                }
+                handleLinhMachStart(sender, customSec, force);
+            }
+            case "stop" -> {
+                if (!lm.isActive()) {
+                    sender.sendMessage(TextUtil.comp(plugin.getLang().prefix() + "&#FFC98Aℹ &fHiện không có sự kiện Linh Mạch nào đang diễn ra."));
+                    return;
+                }
+                boolean award = args.length >= 3 && args[2].equalsIgnoreCase("award");
+                lm.stop(award);
+                sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                        + "&#9BE8B0✔ &fĐã kết thúc Linh Mạch Giáng Thế (" + (award ? "có phát thưởng Top" : "hủy không thưởng") + ")."));
+            }
+            case "nextspot", "shift" -> {
+                if (!lm.isActive()) {
+                    sender.sendMessage(TextUtil.comp(plugin.getLang().prefix() + "&#FF8FA3✘ &fSự kiện Linh Mạch chưa bắt đầu!"));
+                    return;
+                }
+                lm.nextSpot(true);
+                LinhMachManager.Session s = lm.getActiveSession();
+                sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                        + "&#9BE8B0✔ &fĐã dịch chuyển Linh Mạch sang &e"
+                        + (s != null && s.currentSpot != null ? s.currentSpot.displayName + " (" + s.currentSpot.coordsText() + ")" : "?")
+                        + " &8| " + (s != null && s.currentQuality != null ? s.currentQuality.colorHex + s.currentQuality.displayName : "")));
+            }
+            case "addspot" -> {
+                if (!(sender instanceof Player p)) { plugin.getLang().send(sender, "Common.PlayerOnly"); return; }
+                if (args.length < 3) {
+                    sender.sendMessage(TextUtil.comp(plugin.getLang().prefix() + "&fDùng: &e/tmwaradmin linhmach addspot <id> [bán_kính] [tên_hiển_thị...]"));
+                    return;
+                }
+                String id = args[2];
+                double radius = plugin.getConfig().getDouble("LinhMach.DefaultRadius", 7.0);
+                int nameStart = 3;
+                if (args.length >= 4) {
+                    try {
+                        radius = Double.parseDouble(args[3]);
+                        nameStart = 4;
+                    } catch (NumberFormatException ignored) {}
+                }
+                String displayName = id;
+                if (args.length > nameStart) {
+                    StringBuilder sb = new StringBuilder();
+                    for (int i = nameStart; i < args.length; i++) {
+                        if (sb.length() > 0) sb.append(' ');
+                        sb.append(args[i]);
+                    }
+                    displayName = sb.toString();
+                }
+                LinhMachManager.Spot added = lm.addSpot(id, displayName, p.getLocation(), radius, "");
+                if (added == null) {
+                    sender.sendMessage(TextUtil.comp(plugin.getLang().prefix() + "&#FF8FA3✘ &fID không hợp lệ (chỉ dùng chữ, số, _, -)!"));
+                    return;
+                }
+                sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                        + "&#9BE8B0✔ &fĐã lưu điểm Linh Mạch &e" + added.id + " &8(&a" + added.displayName
+                        + "&8) &ftại &b" + added.world + " (" + added.coordsText() + ") &7r=&e" + added.radius));
+            }
+            case "removespot", "delspot" -> {
+                if (args.length < 3) {
+                    sender.sendMessage(TextUtil.comp(plugin.getLang().prefix() + "&fDùng: &e/tmwaradmin linhmach removespot <id>"));
+                    return;
+                }
+                boolean ok = lm.removeSpot(args[2]);
+                sender.sendMessage(TextUtil.comp(plugin.getLang().prefix() + (ok
+                        ? "&#9BE8B0✔ &fĐã xóa điểm Linh Mạch &e" + args[2] + "&f!"
+                        : "&#FF8FA3✘ &fKhông tìm thấy điểm Linh Mạch mang ID &e" + args[2] + "&f!")));
+            }
+            case "listspots", "spots" -> {
+                List<LinhMachManager.Spot> list = lm.getSpots();
+                sender.sendMessage(TextUtil.comp("&8&m--------&r &#48FB6A&lDanh Sách Điểm Linh Mạch (" + list.size() + ") &8&m--------"));
+                if (list.isEmpty()) {
+                    sender.sendMessage(TextUtil.comp(" &7Chưa có điểm nào! Đứng tại vị trí muốn đặt và gõ &e/tmwaradmin linhmach addspot <id> [radius] [tên]"));
+                } else {
+                    for (LinhMachManager.Spot sp : list) {
+                        sender.sendMessage(TextUtil.comp(" &8• &#48FB6A" + sp.id + " &8» &f" + sp.displayName
+                                + " &8| &b" + sp.world + " (" + sp.coordsText() + ") &8| &7r=&e" + sp.radius
+                                + (sp.region.isEmpty() ? "" : " &8| &7rg=&d" + sp.region)));
+                    }
+                }
+                sender.sendMessage(TextUtil.comp("&8&m----------------------------------------------"));
+            }
+            case "info" -> {
+                LinhMachManager.Session s = lm.getActiveSession();
+                if (s == null) {
+                    sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                            + "&7Linh Mạch hiện &cCHƯA MỞ&7. Số điểm đã lưu: &e" + lm.getSpots().size()
+                            + " &8| &7MinOnline: &e" + plugin.getConfig().getInt("LinhMach.MinOnlineToStart", 2)));
+                    return;
+                }
+                long rem = Math.max(0L, (s.endTime - System.currentTimeMillis()) / 1000L);
+                long waveRem = Math.max(0L, (s.waveEndTime - System.currentTimeMillis()) / 1000L);
+                sender.sendMessage(TextUtil.comp("&8&m--------&r &#48FB6A&lTrạng Thái Linh Mạch &8&m--------"));
+                sender.sendMessage(TextUtil.comp(" &7• Đợt: &e" + s.currentWave + "/" + s.totalWaves
+                        + " &8| &7Phẩm chất: " + s.currentQuality.colorHex + s.currentQuality.displayName
+                        + " &8(&e" + s.currentQuality.multiplier + "x&8)"));
+                sender.sendMessage(TextUtil.comp(" &7• Vị trí: &e" + s.currentSpot.displayName
+                        + " &8(&b" + s.currentSpot.world + " " + s.currentSpot.coordsText() + ", r=" + s.currentSpot.radius + "&8)"));
+                sender.sendMessage(TextUtil.comp(" &7• Còn lại: &a" + TextUtil.formatDuration(rem)
+                        + " &8| &7Đổi vị trí sau: &b" + TextUtil.formatDuration(waveRem)));
+                sender.sendMessage(TextUtil.comp(" &7• Đang ngồi: &e" + s.activeSitters
+                        + " &8| &7Tranh chấp: " + (s.contested ? "&#FF4D6D&lCÓ" : "&aKHÔNG")
+                        + " &8| &7Hiệu suất: &e" + Math.round(s.currentEfficiency * 100.0) + "%"));
+                sender.sendMessage(TextUtil.comp("&8&m--------------------------------------"));
+            }
+            default -> sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                    + "&cDùng: &e/tmwaradmin linhmach <start|autostart|stop|nextspot|addspot|removespot|listspots|info>"));
+        }
+    }
+
+    private void handleLinhMachStart(CommandSender sender, long customSec, boolean force) {
+        LinhMachManager.StartResult res = plugin.getLinhMachManager().start(customSec, force);
+        switch (res) {
+            case STARTED -> sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                    + "&#9BE8B0✔ &fĐã khai mở sự kiện &#48FB6A&lLinh Mạch Giáng Thế&f!"));
+            case ALREADY_RUNNING -> sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                    + "&#FF8FA3✘ &fSự kiện Linh Mạch Giáng Thế đang diễn ra rồi!"));
+            case OTHER_EVENT_RUNNING -> plugin.getLang().send(sender, "Event.AlreadyRunning");
+            case NO_SPOTS -> sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                    + "&#FF8FA3✘ &fChưa có vị trí Linh Mạch nào! Dùng &e/tmwaradmin linhmach addspot <id> [radius] &ftrước."));
+            case NOT_ENOUGH_ONLINE -> sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                    + "&#FFC98A⏳ &fChưa đủ số người online tối thiểu (&e"
+                    + plugin.getConfig().getInt("LinhMach.MinOnlineToStart", 2)
+                    + "&f) để tự động mở Linh Mạch! (Dùng &elinhmach start &fđể ép mở.)"));
+            case DISABLED -> sender.sendMessage(TextUtil.comp(plugin.getLang().prefix()
+                    + "&#FF8FA3✘ &fChế độ Linh Mạch đang bị tắt trong config.yml (&eLinhMach.Enabled: false&f)."));
+        }
+    }
+
     private void sendHelp(CommandSender sender) {
         sender.sendMessage(TextUtil.comp("&8&m--------&r &#FFD700&lQuản Trị Tông Môn Chiến &8&m--------"));
-        sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin start <capture|ffa> [giây] &7- Mở sự kiện"));
+        sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin start <capture|ffa|linhmach> [giây] &7- Mở sự kiện"));
+        sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin linhmach <start|autostart|stop|nextspot|addspot|removespot|listspots|info>"));
         sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin stop [award|cancel] &7- Kết thúc sự kiện"));
         sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin overlord <tông_môn|clear> &7- Trao/Gỡ Buff Bá Chủ"));
         sender.sendMessage(TextUtil.comp(" &8• &e/tmwaradmin aura <list|off|set|toggle|kiểu> [màu] &7- Test & đổi Aura"));
@@ -511,8 +684,9 @@ public class WarAdminCommand implements CommandExecutor, TabCompleter {
         if (args.length == 2) {
             String p = args[1].toLowerCase(Locale.ROOT);
             return switch (sub) {
-                case "start" -> filter(List.of("capture", "ffa"), p);
+                case "start" -> filter(List.of("capture", "ffa", "linhmach"), p);
                 case "stop" -> filter(List.of("award", "cancel"), p);
+                case "linhmach", "lm" -> filter(List.of("start", "autostart", "stop", "nextspot", "addspot", "removespot", "listspots", "info"), p);
                 case "overlord" -> {
                     List<String> list = new ArrayList<>();
                     list.add("clear");
@@ -560,6 +734,14 @@ public class WarAdminCommand implements CommandExecutor, TabCompleter {
             }
             if (sub.equals("resetdata") && args[1].equalsIgnoreCase("all")) {
                 return filter(List.of("confirm"), p);
+            }
+            if (sub.equals("linhmach") || sub.equals("lm")) {
+                if (args[1].equalsIgnoreCase("removespot") || args[1].equalsIgnoreCase("delspot")) {
+                    List<String> ids = plugin.getLinhMachManager().getSpots().stream().map(sp -> sp.id).toList();
+                    return filter(ids, p);
+                }
+                if (args[1].equalsIgnoreCase("stop")) return filter(List.of("award", "cancel"), p);
+                if (args[1].equalsIgnoreCase("start") || args[1].equalsIgnoreCase("autostart")) return filter(List.of("180", "300", "900"), p);
             }
         }
         if (args.length == 4 && sub.equals("aura")) {

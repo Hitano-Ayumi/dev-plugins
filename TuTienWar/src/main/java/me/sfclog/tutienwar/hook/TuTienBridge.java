@@ -4,6 +4,11 @@ import me.sfclog.tutiencore.data.PlayerData;
 import me.sfclog.tutiencore.data.PlayerDataManage;
 import me.sfclog.tutiencore.guild.GuidManage;
 import me.sfclog.tutiencore.guild.GuildData;
+import me.sfclog.tutiencore.perm.PremissionManage;
+import me.sfclog.tutiencore.perm.imp.LinhKhiRegen;
+import me.sfclog.tutiencore.perm.imp.LinhLucRegen;
+import me.sfclog.tutiencore.tutien.canhgioi.CanhGioi;
+import me.sfclog.tutiencore.tutien.canhgioi.meta.CanhGioiUpgrade;
 import me.sfclog.tutienwar.util.TextUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
@@ -131,5 +136,69 @@ public class TuTienBridge {
             PlayerData pd = PlayerDataManage.getData(player);
             if (pd != null) pd.giveLinhKhi(amount);
         } catch (Throwable ignored) {}
+    }
+
+    public long getBaseLinhKhiHapThu(Player player) {
+        if (player == null) return 1L;
+        try {
+            PlayerData pd = PlayerDataManage.getData(player);
+            if (pd != null && pd.score != null) {
+                var cg = pd.score.getCanhGioi();
+                if (cg != null && cg.getLinhKhiHapThu() > 0) {
+                    return cg.getLinhKhiHapThu();
+                }
+                long regen = pd.score.getLinhKhiHapThu();
+                if (regen > 0) return regen;
+            }
+        } catch (Throwable ignored) {}
+        return 1L;
+    }
+
+    /**
+     * Fixes a TuTienCore bug where breakthrough (/dotpha) and /tutienadmin setcanhgioi do not refresh
+     * ScoreMeta.max_linh_luc_regen and ScoreMeta.linh_khi_regen until relog (leaving Linh Lực stuck at 0).
+     */
+    public int syncOnlinePlayerStats() {
+        int synced = 0;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!p.isOnline()) continue;
+            try {
+                PlayerData pd = PlayerDataManage.getData(p);
+                if (pd == null || pd.score == null) continue;
+
+                boolean changed = false;
+                CanhGioiUpgrade upg = pd.score.getCanhGioiUpgrade();
+                if (upg != null && pd.score.max_linh_luc_regen != upg.linhluc) {
+                    pd.score.max_linh_luc_regen = upg.linhluc;
+                    changed = true;
+                }
+
+                CanhGioi cg = pd.score.getCanhGioi();
+                if (cg != null && cg.getLinhKhiHapThu() > 0 && pd.score.linh_khi_regen != cg.getLinhKhiHapThu()) {
+                    pd.score.linh_khi_regen = cg.getLinhKhiHapThu();
+                    changed = true;
+                }
+
+                LinhLucRegen llr = PremissionManage.getLinhLucRegen(p);
+                if (llr != null && llr.amount > 0) {
+                    if (pd.score.linh_luc_regen != llr.amount) {
+                        pd.score.linh_luc_regen = llr.amount;
+                        changed = true;
+                    }
+                } else if (pd.score.max_linh_luc_regen > 0 && pd.score.linh_luc_regen <= 0) {
+                    pd.score.linh_luc_regen = 1L;
+                    changed = true;
+                }
+
+                LinhKhiRegen lkr = PremissionManage.getLinhKhiRegen(p);
+                if (lkr != null && lkr.tick > 0 && pd.score.linh_khi_max_tick != lkr.tick) {
+                    pd.score.linh_khi_max_tick = lkr.tick;
+                    changed = true;
+                }
+
+                if (changed) synced++;
+            } catch (Throwable ignored) {}
+        }
+        return synced;
     }
 }

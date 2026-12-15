@@ -52,6 +52,18 @@ Titles:
   Victory:
     Title: "<grad:#FFD700:#48FB6A>&l✦ BÁ CHỦ TÔNG MÔN ✦</grad>"
     Subtitle: "&#48FB6A&l<guild> &fđại thắng &e<mode>&f!"
+  LinhMachStart:
+    Title: "<grad:#48FB6A:#55D6FF>&l✦ LINH MẠCH GIÁNG THẾ ✦</grad>"
+    Subtitle: "&e<quality> &8| &fTọa độ: &b<coords>"
+  LinhMachPreShift:
+    Title: "<grad:#FFD700:#FF8FA3>&l⏳ LINH MẠCH SẮP DỊCH CHUYỂN ⏳</grad>"
+    Subtitle: "&fCòn &e<sec> giây &fsang Đợt &b<nextWave>/<totalWaves>&f!"
+  LinhMachShift:
+    Title: "<grad:#48FB6A:#FFD700>&l✦ LINH MẠCH DỊCH CHUYỂN ✦</grad>"
+    Subtitle: "&fVị trí mới: &e<spot> &8(&b<coords>&8)"
+  LinhMachEnd:
+    Title: "<grad:#48FB6A:#FFD700>&l✦ LINH MẠCH KHÉP LẠI ✦</grad>"
+    Subtitle: "&fĐệ Nhất Tu Sĩ: &#FFD700&l<player> &8(&e<score> điểm&8)"
 
 Duel:
   SameGuild: "&#FF8FA3✘ &fKhông thể gửi Chiến Thư cho chính Tông Môn của mình!"
@@ -64,3 +76,36 @@ Duel:
   Started: "&8[&#FF8FA3&lᴛʜáᴄʜ đấᴜ 1v1&8] &fTrận đấu giữa &#48FB6A<guildA> &fvà &#FF8FA3<guildB> &fđã BẮT ĐẦU (&e<time>&f)!"
   WinBroadcast: "&8[&#FFD700&lᴋếᴛ ᴛʜúᴄ 1v1&8] &fTông Môn &#48FB6A<winner> &fchiến thắng &#FF8FA3<loser> &f(&e<scoreW> - <scoreL>&f)! &b+<power> Chiến Lực!"
   DrawBroadcast: "&8[&#FFC98A&lᴋếᴛ ᴛʜúᴄ 1v1&8] &fTrận đấu giữa &e<guildA> &fvà &e<guildB> &fkết thúc HÒA &e<scoreA> - <scoreB>&f! Hoàn trả tiền cược."
+
+LinhMach:
+  Start:
+    - "&8&m----------------------------------------------"
+    - " <grad:#48FB6A:#55D6FF>&l✦ LINH MẠCH GIÁNG THẾ — BÍ CẢNH TU LUYỆN ✦</grad>"
+    - " &#67E8F9▸ &fĐợt &e<wave>/<totalWaves>&f: <quality> &8(&e<mult>&8)"
+    - " &#67E8F9▸ &fVị trí: &e<spot> &8(&b<world>: <coords>&8) &8| &fTổng: &a<time>"
+    - " &#67E8F9▸ &fVào vòng Trận Pháp gõ &e/tuluyen &fhoặc &egiữ Shift 2s &fđể tọa thiền!"
+    - " &#67E8F9▸ &fDùng &a/tmwar &fhoặc &e/<warp> &fđể tới chiến trường!"
+    - "&8&m----------------------------------------------"
+  PreShiftWarning: "&8[&#FFD700&lʟɪɴʜ ᴍạᴄʜ&8] &fLinh Mạch sắp dịch chuyển sang Đợt &b<nextWave>/<totalWaves> &fsau &e<sec> giây&f! Chuẩn bị di chuyển!"
+  SpotShifted:
+    - "&8&m----------------------------------------------"
+    - " <grad:#48FB6A:#FFD700>&l✦ LINH MẠCH DỊCH CHUYỂN — ĐỢT <wave>/<totalWaves> ✦</grad>"
+    - " &#67E8F9▸ &fPhẩm chất: <quality> &8(&e<mult>&8)"
+    - " &#67E8F9▸ &fVị trí mới: &e<spot> &8(&b<world>: <coords>&8)"
+    - "&8&m----------------------------------------------"
+  EndHeader:
+    - "&8&m----------------------------------------------"
+    - " <grad:#48FB6A:#FFD700>&l✦ TỔNG KẾT LINH MẠCH GIÁNG THẾ ✦</grad>"
+  EndTopRow: " &#FFD700#<rank> &f<player> &8▸ &e<score>đ &8(&a<pulses> nhịp &8| &c<kills> bảo kê &8| &#55D6FF+<linhkhi> LK&8)"
+  EndFooter:
+    - "&8&m----------------------------------------------"
+  EndNoParticipant: "&8[&#48FB6A&lʟɪɴʜ ᴍạᴄʜ&8] &fSự kiện Linh Mạch Giáng Thế đã khép lại (chưa có đạo hữu nào hấp thụ thành công)."
+  CannotSitInvisible: "&#FF4D6D✘ &fKhông thể ngồi tọa thiền trong Linh Mạch khi đang &eTàng Hình &fhoặc &eVanish&f!"
+  InvisibilityUnseated: "&#FF4D6D✘ &fPhát hiện trạng thái &eTàng Hình / Vanish&f! Bạn đã bị buộc đứng dậy khỏi Linh Mạch!"
+  SitOnCooldown: "&#FF4D6D⏳ &fBạn vừa bị phá tọa thiền! Hãy chờ &e<sec> giây &fđể ngồi lại."
+  CannotSitUnsafe: "&#FF8FA3✘ &fHãy đứng vững trên mặt đất (không bay, không dưới nước/dung nham) để tọa thiền!"
+  MeleeUnseatedVictim: "&#FF4D6D⚔ &fĐạo hữu bị &e<attacker> &fđánh cận chiến phá tọa thiền! Khóa ngồi lại trong &e<sec> giây&f!"
+  DefenderKillReward: "&#48FB6A⚔ &fBảo kê Linh Mạch thành công! Hạ &e<victim> &fnhận &#55D6FF+<linhkhi> Linh Khí &8(&e+<pts> điểm&8)!"
+  PvPToggleBlocked: "&#FF4D6D✘ &fKhông thể sử dụng &e/pvp &ftrong khu vực Chiến Trường / Linh Mạch!"
+  PearlSafeZoneBlocked: "&#FF4D6D✘ &fCấm ném &eNgọc Ender &fqua lại giữa Khu An Toàn và Khu War!"
+  BackToWarBlocked: "&#FF4D6D✘ &fCấm dùng lệnh &e/back &fđể quay lại khu vực Chiến Trường (&e<world>&f)! Hãy dùng &a/warp war&f."

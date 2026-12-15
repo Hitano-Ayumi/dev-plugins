@@ -1,0 +1,238 @@
+# ==============================================================================
+# TuTienDoKiep - Hiệu ứng Title / Sound / Particle cho toàn bộ sự kiện
+# CHỈ dùng các hạt an toàn với universespigot.yml:
+#   SOUL_FIRE_FLAME, ELECTRIC_SPARK, SMOKE, END_ROD, CRIT, TOTEM_OF_UNDYING, ENCHANT
+# ==============================================================================
+
+gui_open:
+  enabled: true
+  title: ""
+  subtitle: ""
+  sound: UI_BUTTON_CLICK
+  volume: 0.65
+  pitch: 1.2
+  particle: ""
+  particle_count: 0
+
+dokiep_deny:
+  enabled: true
+  title: ""
+  subtitle: ""
+  sound: ENTITY_VILLAGER_NO
+  volume: 0.85
+  pitch: 0.95
+  particle: SMOKE
+  particle_count: 10
+  spread_x: 0.4
+  spread_y: 0.5
+  spread_z: 0.4
+  speed: 0.02
+
+dokiep_start:
+  enabled: true
+  title: "<grad:#55D6FF:#FFD700>&l⚡ THIÊN KIẾP GIÁNG LÂM ⚡</grad>"
+  subtitle: "&fĐang Độ Kiếp lên <target> &8(&a<rate>&8)"
+  fade_in_ms: 300
+  stay_ms: 2200
+  fade_out_ms: 500
+  sound: ENTITY_ENDER_DRAGON_GROWL
+  volume: 0.75
+  pitch: 1.15
+  particle: ELECTRIC_SPARK
+  particle_count: 35
+  spread_x: 0.9
+  spread_y: 1.2
+  spread_z: 0.9
+  speed: 0.08
+
+dokiep_lightning_tick:
+  enabled: true
+  title: ""
+  subtitle: ""
+  sound: ENTITY_LIGHTNING_BOLT_THUNDER
+  volume: 0.6
+  pitch: 1.2
+  particle: ELECTRIC_SPARK
+  particle_count: 25
+  spread_x: 0.8
+  spread_y: 1.2
+  spread_z: 0.8
+  speed: 0.1
+
+dokiep_success:
+  enabled: true
+  title: "<grad:#48FB6A:#FFD700>&l✦ ĐỘ KIẾP THÀNH CÔNG ✦</grad>"
+  subtitle: "&fChúc mừng đạo hữu tấn thăng <target>&f!"
+  fade_in_ms: 400
+  stay_ms: 3500
+  fade_out_ms: 800
+  sound: UI_TOAST_CHALLENGE_COMPLETE
+  volume: 1.0
+  pitch: 1.05
+  particle: TOTEM_OF_UNDYING
+  particle_count: 60
+  spread_x: 1.0
+  spread_y: 1.3
+  spread_z: 1.0
+  speed: 0.25
+
+dokiep_fail:
+  enabled: true
+  title: "<grad:#FF4D6D:#FFA94D>&l✘ ĐỘ KIẾP THẤT BẠI ✘</grad>"
+  subtitle: "&cTâm Ma &e<tamma>/100 &8| &bNgộ Đạo &e<ngodao>/100"
+  fade_in_ms: 300
+  stay_ms: 3200
+  fade_out_ms: 700
+  sound: ENTITY_WITHER_SPAWN
+  volume: 0.65
+  pitch: 0.85
+  particle: SOUL_FIRE_FLAME
+  particle_count: 45
+  spread_x: 0.9
+  spread_y: 1.0
+  spread_z: 0.9
+  speed: 0.08
+
+tau_hoa_nhap_ma:
+  enabled: true
+  title: "<grad:#FF1E42:#8B0000>&l☠ TẨU HỎA NHẬP MA ☠</grad>"
+  subtitle: "&cTâm Ma chạm mốc 100! Khóa /dokiep — Hãy đi Thanh Tẩy!"
+  fade_in_ms: 400
+  stay_ms: 4000
+  fade_out_ms: 800
+  sound: ENTITY_WARDEN_SONIC_BOOM
+  volume: 0.7
+  pitch: 0.8
+  particle: SMOKE
+  particle_count: 65
+  spread_x: 1.1
+  spread_y: 1.2
+  spread_z: 1.1
+  speed: 0.06
+
+thanh_tay_success:
+  enabled: true
+  title: "<grad:#48FB6A:#55D6FF>&l✦ THANH TẨY THÀNH CÔNG ✦</grad>"
+  subtitle: "&a-<reduced> Tâm Ma &8| &fHiện tại: &e<tamma>/100"
+  fade_in_ms: 250
+  stay_ms: 2000
+  fade_out_ms: 400
+  sound: BLOCK_AMETHYST_BLOCK_CHIME
+  volume: 0.95
+  pitch: 1.25
+  particle: END_ROD
+  particle_count: 30
+  spread_x: 0.7
+  spread_y: 1.0
+  spread_z: 0.7
+  speed: 0.05
+
+hoi_thuong_success:
+  enabled: true
+  title: "<grad:#FFD700:#48FB6A>&l✦ HỒI PHỤC ĐẠO THƯƠNG ✦</grad>"
+  subtitle: "&aRút ngắn <reduced> &8| &fCòn lại: &e<remain>"
+  fade_in_ms: 250
+  stay_ms: 2000
+  fade_out_ms: 400
+  sound: BLOCK_BEACON_POWER_SELECT
+  volume: 0.9
+  pitch: 1.2
+  particle: ENCHANT
+  particle_count: 35
+  spread_x: 0.8
+  spread_y: 1.0
+  spread_z: 0.8
+  speed: 0.1
+
+dao_thuong_expired:
+  enabled: true
+  title: "<grad:#48FB6A:#A6FB8C>&l✦ ĐẠO THƯƠNG BÌNH PHỤC ✦</grad>"
+  subtitle: "&fĐạo hữu đã có thể tiếp tục &e/dokiep&f!"
+  fade_in_ms: 250
+  stay_ms: 2500
+  fade_out_ms: 500
+  sound: ENTITY_PLAYER_LEVELUP
+  volume: 0.8
+  pitch: 1.25
+  particle: END_ROD
+  particle_count: 25
+  spread_x: 0.7
+  spread_y: 0.9
+  spread_z: 0.7
+  speed: 0.04
+
+tru_ma_mob_kill:
+  enabled: true
+  title: ""
+  subtitle: ""
+  sound: ENTITY_EXPERIENCE_ORB_PICKUP
+  volume: 0.65
+  pitch: 1.35
+  particle: CRIT
+  particle_count: 14
+  spread_x: 0.5
+  spread_y: 0.6
+  spread_z: 0.5
+  speed: 0.08
+
+tru_ma_boss_kill:
+  enabled: true
+  title: "<grad:#FFD700:#48FB6A>&l⚔ TRỪ MA ĐẠI THÀNH ⚔</grad>"
+  subtitle: "&a-<reduced> Tâm Ma &8| &b-<cd_reduced> Đạo Thương"
+  fade_in_ms: 300
+  stay_ms: 2500
+  fade_out_ms: 500
+  sound: UI_TOAST_CHALLENGE_COMPLETE
+  volume: 0.85
+  pitch: 1.2
+  particle: TOTEM_OF_UNDYING
+  particle_count: 35
+  spread_x: 0.8
+  spread_y: 1.0
+  spread_z: 0.8
+  speed: 0.15
+
+tinh_tam_tick:
+  enabled: true
+  title: ""
+  subtitle: ""
+  sound: BLOCK_AMETHYST_BLOCK_RESONATE
+  volume: 0.45
+  pitch: 1.35
+  particle: ENCHANT
+  particle_count: 15
+  spread_x: 0.6
+  spread_y: 0.8
+  spread_z: 0.6
+  speed: 0.04
+
+item_protection_activate:
+  enabled: true
+  title: "<grad:#FFD700:#55D6FF>&l✦ KÍCH HOẠT BẢO HỘ ✦</grad>"
+  subtitle: "&fĐã mang hiệu ứng <item> &fcho lần Độ Kiếp kế tiếp!"
+  fade_in_ms: 250
+  stay_ms: 2500
+  fade_out_ms: 500
+  sound: BLOCK_BEACON_ACTIVATE
+  volume: 0.9
+  pitch: 1.25
+  particle: END_ROD
+  particle_count: 35
+  spread_x: 0.8
+  spread_y: 1.0
+  spread_z: 0.8
+  speed: 0.06
+
+item_protection_trigger:
+  enabled: true
+  title: ""
+  subtitle: ""
+  sound: ITEM_TOTEM_USE
+  volume: 0.75
+  pitch: 1.15
+  particle: TOTEM_OF_UNDYING
+  particle_count: 40
+  spread_x: 0.9
+  spread_y: 1.0
+  spread_z: 0.9
+  speed: 0.2

@@ -66,6 +66,7 @@ public class WarListener implements Listener {
         flyWarnCooldown.remove(p.getUniqueId());
         plugin.getOverlordBuffManager().removeBuffs(p);
         plugin.getWarManager().hideBossBars(p);
+        plugin.getLinhMachManager().handleQuit(p);
     }
 
     @EventHandler
@@ -171,6 +172,7 @@ public class WarListener implements Listener {
                 }
             }
             plugin.getWarManager().handleKill(killer, victim, isBowKill);
+            plugin.getLinhMachManager().handleKill(killer, victim);
         }
     }
 

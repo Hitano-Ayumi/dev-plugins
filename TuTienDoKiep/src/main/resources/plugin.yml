@@ -1,0 +1,40 @@
+name: TuTienDoKiep
+version: '1.0.0'
+main: me.sfclog.tutiendokiep.Main
+api-version: '1.21'
+authors: [SMP-Dev]
+description: Hệ thống Độ Kiếp, Tâm Ma, Ngộ Đạo (Pity) & Đạo Thương chuẩn Tu Tiên cho SMP 3FMC
+depend:
+  - TuTienCore
+  - ProtocolBaseData
+  - ProtocolScore2
+  - ProtocolCore
+  - MagicMenu
+softdepend:
+  - Vault
+  - PlaceholderAPI
+  - WorldGuard
+  - GSit
+  - MMOItems
+  - MythicMobs
+  - MyThatMobs2
+
+commands:
+  tdk:
+    description: Quản trị hệ thống TuTienDoKiep (reload, info, set, clear)
+    usage: /tdk <reload|info|set|clear>
+    permission: tutiendokiep.admin
+    aliases:
+      - tutiendokiep
+      - dokiepadmin
+
+permissions:
+  tutiendokiep.use:
+    description: Quyền sử dụng hệ thống Độ Kiếp, Thanh Tẩy & Hồi Thương
+    default: true
+  tutiendokiep.admin:
+    description: Quyền quản trị toàn bộ plugin TuTienDoKiep
+    default: op
+  tutiendokiep.bypass.region:
+    description: Bỏ qua kiểm tra vùng WorldGuard khi Độ Kiếp
+    default: false

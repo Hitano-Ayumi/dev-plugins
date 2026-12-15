@@ -1,3 +1,5 @@
 MMOItems*.jar
 MythicLib*.jar
 ParadoxEnchant*.jar
+MagicPack3-1.0-SNAPSHOT.jar
+packetevents-spigot-*.jar

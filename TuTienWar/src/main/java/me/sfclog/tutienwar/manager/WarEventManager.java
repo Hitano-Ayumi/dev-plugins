@@ -111,6 +111,8 @@ public class WarEventManager {
 
     public boolean startCapture(String customRegion, long customDurationSec) {
         if (activeEvent != null) return false;
+        if (!plugin.getConfig().getBoolean("LinhMach.AllowOverlapWithWar", false)
+                && plugin.getLinhMachManager().isActive()) return false;
         String world = plugin.getConfig().getString("Capture.World", "biCanh");
         String region = (customRegion != null && !customRegion.isBlank())
                 ? customRegion : plugin.getConfig().getString("Capture.Region", "chiemtongmon");
@@ -137,6 +139,8 @@ public class WarEventManager {
 
     public boolean startFFA(long customDurationSec) {
         if (activeEvent != null) return false;
+        if (!plugin.getConfig().getBoolean("LinhMach.AllowOverlapWithWar", false)
+                && plugin.getLinhMachManager().isActive()) return false;
         String world = plugin.getConfig().getString("FFA.World", "biCanh");
         String arenaRegion = plugin.getConfig().getString("FFA.ArenaRegion", "");
         String bonusRegion = plugin.getConfig().getString("FFA.BonusRegion", "hotzone");
@@ -532,6 +536,12 @@ public class WarEventManager {
     }
 
     public boolean isPlayerInActiveWar(Player player) {
+        if (player == null) return false;
+        if (plugin.getLinhMachManager() != null
+                && plugin.getLinhMachManager().isActive()
+                && plugin.getLinhMachManager().isPlayerInActiveWorld(player)) {
+            return true;
+        }
         GuildData g = plugin.getTuTienBridge().getGuild(player);
         if (g == null) return false;
         if (activeEvent != null && player.getWorld().getName().equalsIgnoreCase(activeEvent.worldName)) {

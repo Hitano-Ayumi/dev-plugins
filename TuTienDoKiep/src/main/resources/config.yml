@@ -1,0 +1,367 @@
+# ==============================================================================
+# TuTienDoKiep - Cấu hình chính Hệ Thống Độ Kiếp, Tâm Ma, Ngộ Đạo & Đạo Thương
+# Chỉnh sửa tự do mọi thông số rồi chạy /tdk reload để áp dụng ngay!
+# ==============================================================================
+
+general:
+  # Danh sách region WorldGuard được phép Độ Kiếp (khớp với TuTienCore)
+  dokiep_regions:
+    - dokiep
+    - dokiep1
+    - dokiep2
+  # Chặn Độ Kiếp lên các đại cảnh giới chưa mở / custom (17 = 17_phenhan)
+  blocked_target_realms:
+    - 17
+  # Các lệnh bị TuTienDoKiep tiếp quản (KHÔNG đụng vào Đột Phá tiểu cảnh giới trong /tutien)
+  intercept_commands:
+    - dokiep
+    - loikiep
+  # Thời gian chịu cơn sét Độ Kiếp (giây) và nhịp sét đánh (ticks, 20 ticks = 1s)
+  dokiep_duration_seconds: 8
+  lightning_interval_ticks: 20
+  # Tự cho ngồi thiền qua GSit và khóa di chuyển trong lúc Độ Kiếp
+  sit_during_dokiep: true
+  freeze_movement_during_dokiep: true
+  # Hành động khi người chơi thoát game hoặc chết giữa phiên Độ Kiếp: FAIL (tính thất bại chống relog né phạt) | CANCEL
+  quit_during_dokiep_action: FAIL
+  # Phát thông báo toàn server khi Độ Kiếp thành công / Tẩu Hỏa Nhập Ma
+  broadcast_success: true
+  broadcast_tau_hoa: true
+
+# Hệ thống Ngộ Đạo (Pity - tích lũy khi thất bại, KHÔNG bị mất khi Thanh Tẩy Tâm Ma, reset về 0 khi thành công)
+ngo_dao:
+  # Mỗi 1 điểm Ngộ Đạo cộng thêm bao nhiêu % tỉ lệ thành công (VD: 0.5 => 40 Ngộ Đạo = +20%)
+  rate_multiplier: 0.5
+  # Khi Ngộ Đạo đạt ngưỡng này -> BẢO HIỂM 100% THÀNH CÔNG
+  pity_guaranteed_threshold: 100
+
+# Hệ thống Tâm Ma (giảm tốc độ hấp thụ Linh Khí và khóa /dokiep khi chạm ngưỡng)
+tam_ma:
+  lock_threshold: 100
+  # Mốc Tâm Ma -> % giảm tốc độ hấp thụ Linh Khí (linh_khi_regen)
+  linhkhi_penalty_thresholds:
+    0: 0
+    20: 20
+    40: 40
+    60: 55
+    80: 70
+    100: 80
+
+# Nhánh C1: Tĩnh Tâm tự nhiên (giảm chậm Tâm Ma theo thời gian online, nhanh hơn nhẹ khi ngồi /tuluyen)
+tinh_tam:
+  enabled: true
+  interval_seconds: 120
+  standing_reduce: 1
+  sitting_reduce: 2
+
+# ==============================================================================
+# BẢNG CẤU HÌNH THEO TỪNG ĐẠI CẢNH GIỚI (key = weight của cảnh giới HIỆN TẠI khi bấm Độ Kiếp)
+# Nguyên tắc cân bằng: ngo_dao_gain < tam_ma_gain (tỉ lệ ~0.55 - 0.65)
+# Tiền MONEY bắt đầu từ mốc M trở lên theo kinh tế SMP 3FMC.
+# ==============================================================================
+realms:
+  default:
+    display_name: "Mặc Định"
+    linh_khi_loss_percent: 25.0
+    tam_ma_gain: 25
+    ngo_dao_gain: 15
+    dao_thuong_seconds: 600
+    dao_thuong_reduce_percent: 40.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 2000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 20, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 30, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 1500000.0 }
+      LINHTHACH: { enabled: true, cost: 15 }
+      CANDY: { enabled: true, cost: 25 }
+
+  # 1: Nhập Môn -> Luyện Khí
+  1:
+    display_name: "Nhập Môn"
+    linh_khi_loss_percent: 15.0
+    tam_ma_gain: 20
+    ngo_dao_gain: 12
+    dao_thuong_seconds: 300
+    dao_thuong_reduce_percent: 50.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 1000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 10, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 15, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 1000000.0 }
+      LINHTHACH: { enabled: true, cost: 10 }
+      CANDY: { enabled: true, cost: 15 }
+
+  # 2: Luyện Khí -> Trúc Cơ
+  2:
+    display_name: "Luyện Khí"
+    linh_khi_loss_percent: 20.0
+    tam_ma_gain: 25
+    ngo_dao_gain: 15
+    dao_thuong_seconds: 480
+    dao_thuong_reduce_percent: 45.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 1500000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 15, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 20, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 1200000.0 }
+      LINHTHACH: { enabled: true, cost: 12 }
+      CANDY: { enabled: true, cost: 18 }
+
+  # 3: Trúc Cơ -> Kim Đan
+  3:
+    display_name: "Trúc Cơ"
+    linh_khi_loss_percent: 22.0
+    tam_ma_gain: 25
+    ngo_dao_gain: 15
+    dao_thuong_seconds: 600
+    dao_thuong_reduce_percent: 45.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 2500000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 20, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 30, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 2000000.0 }
+      LINHTHACH: { enabled: true, cost: 16 }
+      CANDY: { enabled: true, cost: 25 }
+
+  # 4: Kim Đan -> Nguyên Anh
+  4:
+    display_name: "Kim Đan"
+    linh_khi_loss_percent: 25.0
+    tam_ma_gain: 28
+    ngo_dao_gain: 16
+    dao_thuong_seconds: 900
+    dao_thuong_reduce_percent: 40.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 4000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 30, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 45, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 3000000.0 }
+      LINHTHACH: { enabled: true, cost: 25 }
+      CANDY: { enabled: true, cost: 35 }
+
+  # 5: Nguyên Anh -> Hóa Thần
+  5:
+    display_name: "Nguyên Anh"
+    linh_khi_loss_percent: 28.0
+    tam_ma_gain: 30
+    ngo_dao_gain: 18
+    dao_thuong_seconds: 1200
+    dao_thuong_reduce_percent: 40.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 6000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 40, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 60, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 4500000.0 }
+      LINHTHACH: { enabled: true, cost: 32 }
+      CANDY: { enabled: true, cost: 50 }
+
+  # 6: Hóa Thần -> Luyện Hư
+  6:
+    display_name: "Hóa Thần"
+    linh_khi_loss_percent: 30.0
+    tam_ma_gain: 32
+    ngo_dao_gain: 18
+    dao_thuong_seconds: 1500
+    dao_thuong_reduce_percent: 38.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 9000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 55, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 80, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 7000000.0 }
+      LINHTHACH: { enabled: true, cost: 45 }
+      CANDY: { enabled: true, cost: 65 }
+
+  # 7: Luyện Hư -> Hợp Thể
+  7:
+    display_name: "Luyện Hư"
+    linh_khi_loss_percent: 32.0
+    tam_ma_gain: 34
+    ngo_dao_gain: 20
+    dao_thuong_seconds: 1800
+    dao_thuong_reduce_percent: 35.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 12000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 70, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 100, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 9000000.0 }
+      LINHTHACH: { enabled: true, cost: 55 }
+      CANDY: { enabled: true, cost: 80 }
+
+  # 8: Hợp Thể -> Đại Thừa
+  8:
+    display_name: "Hợp Thể"
+    linh_khi_loss_percent: 35.0
+    tam_ma_gain: 35
+    ngo_dao_gain: 20
+    dao_thuong_seconds: 2100
+    dao_thuong_reduce_percent: 35.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 16000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 90, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 130, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 12000000.0 }
+      LINHTHACH: { enabled: true, cost: 70 }
+      CANDY: { enabled: true, cost: 100 }
+
+  # 9: Đại Thừa -> Chân Tiên
+  9:
+    display_name: "Đại Thừa"
+    linh_khi_loss_percent: 38.0
+    tam_ma_gain: 36
+    ngo_dao_gain: 20
+    dao_thuong_seconds: 2400
+    dao_thuong_reduce_percent: 35.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 22000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 110, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 160, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 16000000.0 }
+      LINHTHACH: { enabled: true, cost: 85 }
+      CANDY: { enabled: true, cost: 120 }
+
+  # 10: Chân Tiên -> Kim Tiên
+  10:
+    display_name: "Chân Tiên"
+    linh_khi_loss_percent: 40.0
+    tam_ma_gain: 38
+    ngo_dao_gain: 22
+    dao_thuong_seconds: 2700
+    dao_thuong_reduce_percent: 32.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 30000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 140, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 200, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 22000000.0 }
+      LINHTHACH: { enabled: true, cost: 110 }
+      CANDY: { enabled: true, cost: 150 }
+
+  # 11: Kim Tiên -> Thiên Tiên
+  11:
+    display_name: "Kim Tiên"
+    linh_khi_loss_percent: 42.0
+    tam_ma_gain: 40
+    ngo_dao_gain: 22
+    dao_thuong_seconds: 3000
+    dao_thuong_reduce_percent: 30.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 40000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 180, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 250, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 30000000.0 }
+      LINHTHACH: { enabled: true, cost: 140 }
+      CANDY: { enabled: true, cost: 190 }
+
+  # 12: Thiên Tiên -> Tiên Đế
+  12:
+    display_name: "Thiên Tiên"
+    linh_khi_loss_percent: 45.0
+    tam_ma_gain: 40
+    ngo_dao_gain: 24
+    dao_thuong_seconds: 3600
+    dao_thuong_reduce_percent: 30.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 55000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 220, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 300, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 40000000.0 }
+      LINHTHACH: { enabled: true, cost: 170 }
+      CANDY: { enabled: true, cost: 230 }
+
+  # 13: Tiên Đế -> Thánh Nhân
+  13:
+    display_name: "Tiên Đế"
+    linh_khi_loss_percent: 48.0
+    tam_ma_gain: 42
+    ngo_dao_gain: 24
+    dao_thuong_seconds: 4200
+    dao_thuong_reduce_percent: 28.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 75000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 280, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 380, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 55000000.0 }
+      LINHTHACH: { enabled: true, cost: 210 }
+      CANDY: { enabled: true, cost: 290 }
+
+  # 14: Thánh Nhân -> Chí Cao Đại Đạo
+  14:
+    display_name: "Thánh Nhân"
+    linh_khi_loss_percent: 50.0
+    tam_ma_gain: 45
+    ngo_dao_gain: 25
+    dao_thuong_seconds: 4800
+    dao_thuong_reduce_percent: 25.0
+    thanh_tay:
+      MONEY: { enabled: true, cost: 100000000.0, reduce_amount: 25 }
+      LINHTHACH: { enabled: true, cost: 350, reduce_amount: 25 }
+      CANDY: { enabled: true, cost: 500, reduce_amount: 25 }
+    hoi_thuong:
+      MONEY: { enabled: true, cost: 75000000.0 }
+      LINHTHACH: { enabled: true, cost: 260 }
+      CANDY: { enabled: true, cost: 380 }
+
+# ==============================================================================
+# Nhánh C2: TRỪ MA (Đánh quái MyThatMobs2 & Boss MythicMobs đúng cảnh giới)
+# Quy tắc chống farm quái cấp thấp: BẮT BUỘC tier_weight >= player.canh_gioi!
+# ==============================================================================
+tru_ma:
+  enabled: true
+  mythatmobs2:
+    nhat:
+      prefix: "nhat_"
+      display_name: "Yêu Thú Nhất Giai (Luyện Khí)"
+      tier_weight: 2
+      tamma_reduce: 2
+      kill_cooldown_seconds: 15
+    nhi:
+      prefix: "nhi_"
+      display_name: "Yêu Thú Nhị Giai (Trúc Cơ)"
+      tier_weight: 3
+      tamma_reduce: 3
+      kill_cooldown_seconds: 15
+    tam:
+      prefix: "tam_"
+      display_name: "Yêu Thú Tam Giai (Kim Đan)"
+      tier_weight: 4
+      tamma_reduce: 3
+      kill_cooldown_seconds: 15
+    tu:
+      prefix: "tu_"
+      display_name: "Yêu Thú Tứ Giai (Nguyên Anh)"
+      tier_weight: 5
+      tamma_reduce: 4
+      kill_cooldown_seconds: 15
+    ngu:
+      prefix: "ngu_"
+      display_name: "Yêu Thú Ngũ Giai (Hóa Thần)"
+      tier_weight: 6
+      tamma_reduce: 5
+      kill_cooldown_seconds: 15
+    luc:
+      prefix: "luc_"
+      display_name: "Yêu Thú Lục Giai (Luyện Hư+)"
+      tier_weight: 7
+      tamma_reduce: 6
+      kill_cooldown_seconds: 15
+
+  mythicmobs:
+    van_tinh_yeu_thu:
+      internal_name: "wolfmob26"
+      display_name: "Boss Vẫn Tinh Yêu Thú"
+      tier_weight: 3
+      tamma_reduce: 18
+      cooldown_reduce_seconds: 120

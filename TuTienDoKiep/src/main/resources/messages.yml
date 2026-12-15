@@ -1,0 +1,91 @@
+# ==============================================================================
+# TuTienDoKiep - Ngôn ngữ & Giao diện chuẩn Tu Tiên 3FMC
+# ==============================================================================
+prefix: "&8(&#48FB6A&lĐ&#62FB74&lộ &#7CFC7E&lᴋ&#96FC88&lɪ&#B0FD92&lế&#CAFD9C&lᴘ&8) &f"
+
+common:
+  no_permission: "&#FF4D6D✘ &fĐạo hữu không có quyền thi triển lệnh này!"
+  player_not_found: "&#FF4D6D✘ &fKhông tìm thấy tu sĩ mang tên &e<player>&f!"
+  invalid_number: "&#FF4D6D✘ &fVui lòng nhập số nguyên hợp lệ (0–100)!"
+
+admin:
+  reloaded: "&#9BE8B0✔ &fĐã tải lại toàn bộ 4 file cấu hình &aTuTienDoKiep &7(config, items, effects, messages)&f!"
+  set_success: "&#9BE8B0✔ &fĐã đặt &e<stat> &fcủa &a<player> &fthành &e<value>&f!"
+  clear_success: "&#9BE8B0✔ &fĐã xóa sạch &e<type> &fcho tu sĩ &a<player>&f!"
+
+deny:
+  header: "&8(&#FF4D6D&lᴄʜưᴀ đủ đɪềᴜ ᴋɪệɴ độ ᴋɪếᴘ&8)"
+  already_in_session: "Bạn đang trong một phiên Độ Kiếp khác!"
+  not_final_stage: "Chưa đạt tầng/giai đoạn cuối của Đại Cảnh Giới hiện tại (hãy Đột Phá trong &e/tutien&f trước)."
+  not_enough_linhkhi: "Linh Khí chưa đủ 100% (&b<current>&7/&e<required>&f) — hãy tu luyện đủ rồi mới Độ Kiếp!"
+  max_realm: "Đạo hữu đã đạt đỉnh phong cảnh giới tối đa hiện tại!"
+  blocked_target_realm: "Cảnh giới <realm> &fhiện chưa mở Độ Kiếp!"
+  wrong_region: "Cần đứng trong khu vực Độ Kiếp (&e<regions>&f)!"
+  on_dao_thuong: "Đang chịu &cĐạo Thương &f— còn &e<time> &f(dùng &e/dokiep hoithuong &fđể rút ngắn)."
+  tamma_locked: "Đang &cTẩu Hỏa Nhập Ma &8(&c<tamma>/<max>&8) &f— hãy thanh tẩy Tâm Ma (&e/dokiep thanhtay &fhoặc Trừ Ma)!"
+  pill_missing: "&#FF4D6D✘ &fĐan dược hỗ trợ trên tay không đủ số lượng yêu cầu!"
+
+dokiep:
+  pill_consumed: "&#55D6FF✦ &fĐã hấp thụ Đan Dược Độ Kiếp: &#48FB6A+<bonus> &ftỉ lệ thành công!"
+  cannot_teleport_during_trial: "&#FF4D6D✘ &fKhông thể dịch chuyển khi đang chịu Thiên Kiếp!"
+  start:
+    - "&8&m----------------------------------------------"
+    - " <grad:#55D6FF:#FFD700>&l⚡ THIÊN KIẾP GIÁNG LÂM — BẮT ĐẦU ĐỘ KIẾP ⚡</grad>"
+    - " &#67E8F9▸ &fCảnh Giới mục tiêu: <target>"
+    - " &#67E8F9▸ &fTỉ lệ thành công: &#48FB6A&l<rate> &8| &fThời lượng: &e<duration>s"
+    - " &#FF8FA3⚠ &7Tuyệt đối không thoát game giữa cơn sét (sẽ tính thất bại)!"
+    - "&8&m----------------------------------------------"
+  success:
+    - "&8&m----------------------------------------------"
+    - " <grad:#48FB6A:#FFD700>&l✦ ĐỘ KIẾP THÀNH CÔNG — TẤN THĂNG ĐẠI CẢNH GIỚI ✦</grad>"
+    - " &#67E8F9▸ &fĐạo hữu đã bước vào cảnh giới <target>&f!"
+    - " &#9BE8B0▸ &fTâm Ma & Ngộ Đạo đã được thanh lọc hoàn toàn về &a0&f."
+    - "&8&m----------------------------------------------"
+  broadcast_success: "&8[&#48FB6A&lᴛʜɪêɴ đạᴏ ᴄʜúᴄ ᴍừɴɢ&8] &fĐạo hữu &#FFD700&l<player> &fđã vượt qua Thiên Kiếp, tấn thăng <target>&f!"
+  fail:
+    - "&8&m----------------------------------------------"
+    - " <grad:#FF4D6D:#FFA94D>&l✘ ĐỘ KIẾP THẤT BẠI — ĐẠO TÂM DAO ĐỘNG ✘</grad>"
+    - " &#67E8F9▸ &fCảnh Giới mục tiêu: <target> &8(Không tụt cảnh giới)"
+    - " &#FF8FA3▸ &fHao tổn Linh Khí: &c-<linhkhi_lost> &8(&c-<linhkhi_loss_pct>&8)"
+    - " &#FF6B6B▸ &fTâm Ma tích tụ: &c+<tamma_gain> &8» &e<tamma>/100 &8(&7Phạt tu luyện: &c-<penalty>&8)"
+    - " &#55D6FF▸ &fNgộ Đạo (Pity): &b+<ngodao_gain> &8» &b<ngodao>/100"
+    - " &#FFD700▸ &fĐạo Thương khóa /dokiep: &c<cooldown>"
+    - " &7Gõ &e/dokiep &7để Thanh Tẩy Tâm Ma, Rút Đạo Thương hoặc xem hướng dẫn Trừ Ma!"
+    - "&8&m----------------------------------------------"
+  tau_hoa_nhap_ma: "&#FF1E42☠ &cTâm Ma đã chạm ngưỡng &l100/100&c! Đạo hữu rơi vào trạng thái &4&lTẩu Hỏa Nhập Ma &c— bị khóa &e/dokiep &cvà giảm mạnh tốc độ tu luyện. Hãy Thanh Tẩy hoặc đi Trừ Ma ngay (điểm Ngộ Đạo vẫn được giữ nguyên)!"
+  broadcast_tau_hoa: "&8[&#FF3355&lᴛẩᴜ ʜỏᴀ ɴʜậᴘ ᴍᴀ&8] &fĐạo hữu &e<player> &fĐộ Kiếp thất bại, Tâm Ma bùng phát chạm mốc &c100/100&f!"
+
+recovery:
+  tamma_already_zero: "&#48FB6A✔ &fTâm Ma của đạo hữu hiện đang là &a0/100&f, không cần thanh tẩy!"
+  no_dao_thuong: "&#48FB6A✔ &fĐạo hữu hiện không bị Đạo Thương!"
+  already_reduced_cycle: "&#FF4D6D✘ &fMỗi đợt Đạo Thương chỉ được dùng kinh tế rút ngắn &eđúng 1 lần duy nhất&f!"
+  currency_disabled: "&#FF4D6D✘ &fPhương thức thanh toán này hiện đang tắt ở cảnh giới của bạn!"
+  not_enough_currency: "&#FF4D6D✘ &fKhông đủ chi phí yêu cầu (&f<cost>&f)!"
+  thanh_tay_success: "&#48FB6A✔ &fĐã thanh tẩy &a-<reduced> Tâm Ma &f(tốn <cost>&f)! Hiện tại: &e<tamma>/100 &8(&7Phạt tu luyện: &c-<penalty>&8). &aNgộ Đạo được giữ nguyên!"
+  hoi_thuong_success: "&#48FB6A✔ &fĐã rút ngắn &a<reduced> &8(&e-<percent>&8) &fthời gian Đạo Thương (tốn <cost>&f)! Còn lại: &e<remain>&f."
+  dao_thuong_expired: "&#48FB6A✦ &fĐạo Thương đã hoàn toàn bình phục! Đạo hữu có thể tiếp tục &e/dokiep&f."
+  tru_ma_mob_actionbar: "&#48FB6A⚔ Trừ Ma (&f<mob>&#48FB6A): &a-<reduced> Tâm Ma &8| &7Còn: &e<tamma>/100"
+  tru_ma_boss_kill: "&#FFD700⚔ &fHạ gục &e<boss> &fthành công! Hóa giải &a-<reduced> Tâm Ma &8(&e<tamma>/100&8) &fvà rút ngắn &b-<cd_reduced> Đạo Thương&f!"
+  tinh_tam_standing_actionbar: "&#9BE8B0✦ Tĩnh Tâm: &a-<reduced> Tâm Ma &8| &7Hiện tại: &e<tamma>/100"
+  tinh_tam_sitting_actionbar: "&#48FB6A✦ Tọa Thiền Tĩnh Tâm: &a-<reduced> Tâm Ma &8| &7Hiện tại: &e<tamma>/100"
+
+items:
+  cleansing_used: "&#48FB6A✦ &fĐã dùng <item> &fthanh tẩy &a-<reduced> Tâm Ma &8(&e<tamma>/100&8)!"
+  cooldown_used: "&#48FB6A✦ &fĐã dùng <item> &frút ngắn &a<reduced> &fĐạo Thương &8(Còn: &e<remain>&8)!"
+  protection_already_active: "&#FF8FA3✘ &fBạn đã kích hoạt sẵn một Bùa Bảo Hộ cho lần Độ Kiếp kế tiếp rồi!"
+  protection_activated: "&#FFD700✦ &fĐã kích hoạt <item> &f— sẽ tự động bảo vệ đạo hữu ở lần Độ Kiếp tiếp theo!"
+  protection_triggered: "&#FFD700✦ <item> &fđã bùng phát hộ thể, giúp giảm mạnh tổn thất Độ Kiếp!"
+
+gui:
+  hub:
+    title: "<grad:#48FB6A:#55D6FF>&l⚡ TRUNG TÂM ĐỘ KIẾP — THIÊN ĐẠO ⚡</grad>"
+    profile_name: "&#48FB6A&l✦ Hồ Sơ Tu Sĩ: &f<player>"
+    thanhtay_name: "&#55D6FF&l✦ Thanh Tẩy Tâm Ma ✦"
+    start_ready_name: "<grad:#48FB6A:#FFD700>&l⚡ BẮT ĐẦU ĐỘ KIẾP ⚡</grad>"
+    start_blocked_name: "&#FF4D6D&l✘ CHƯA THỂ ĐỘ KIẾP ✘"
+    hoithuong_name: "&#FFD700&l✦ Hồi Phục Đạo Thương ✦"
+    truma_name: "&#9BE8B0&l⚔ Hướng Dẫn Trừ Ma (Theo Cảnh Giới) ⚔"
+  thanhtay:
+    title: "<grad:#55D6FF:#F699FB>&l✦ THANH TẨY TÂM MA ✦</grad>"
+  hoithuong:
+    title: "<grad:#FFD700:#48FB6A>&l✦ HỒI PHỤC ĐẠO THƯƠNG ✦</grad>"

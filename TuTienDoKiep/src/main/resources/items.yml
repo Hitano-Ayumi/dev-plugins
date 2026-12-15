@@ -1,0 +1,41 @@
+# ==============================================================================
+# TuTienDoKiep - Hook Vật Phẩm MMOItems (Nhánh B — Đợt 1 để trống sẵn)
+# Khi sang Đợt 2 tạo Đan Dược / Bùa Bảo Hộ trong MMOItems, chỉ cần khai báo ID
+# vào 3 nhóm bên dưới rồi chạy /tdk reload — không cần đụng code Java!
+# ==============================================================================
+
+# 1. Đan dược / Vật phẩm Thanh Tẩy Tâm Ma (chuột phải để dùng)
+cleansing_items: {}
+# Ví dụ mẫu cho Đợt 2:
+#   THANH_TAM_DAN:
+#     enabled: true
+#     display_name: "&#55D6FFThanh Tâm Đan"
+#     mmo_type: "CONSUMABLE"
+#     mmo_id: "THANH_TAM_DAN"
+#     reduce_tamma: 35
+#     allow_when_zero: false
+
+# 2. Đan dược Hồi Phục Đạo Thương (cắt cooldown Đạo Thương)
+cooldown_items: {}
+# Ví dụ mẫu cho Đợt 2:
+#   HOI_DAO_DAN:
+#     enabled: true
+#     display_name: "&#48FB6AHồi Đạo Đan"
+#     mmo_type: "CONSUMABLE"
+#     mmo_id: "HOI_DAO_DAN"
+#     reduce_percent: 50.0
+#     flat_reduce_seconds: 60
+#     bypass_one_per_cycle: true
+
+# 3. Bùa Bảo Hộ Độ Kiếp (chuột phải kích hoạt trước khi bấm /dokiep, tự tiêu hao khi thất bại hoặc thành công)
+protection_items: {}
+# Ví dụ mẫu cho Đợt 2:
+#   HO_TAM_PHU:
+#     enabled: true
+#     display_name: "&#FFD700Hộ Tâm Phù"
+#     mmo_type: "CONSUMABLE"
+#     mmo_id: "HO_TAM_PHU"
+#     linh_khi_loss_reduction_percent: 50.0
+#     tam_ma_gain_reduction_percent: 50.0
+#     dao_thuong_reduction_percent: 50.0
+#     extra_success_rate: 5.0

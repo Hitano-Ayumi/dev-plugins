@@ -54,17 +54,23 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class AntiVanillaCustomMobListener implements Listener {
 
     private static final String BYPASS_PERM = "smpitemsync.bypass.antivanilla";
+    private static final String PVP_BYPASS_PERM = "smpitemsync.bypass.antivanillapvp";
     private static final long WARN_COOLDOWN_MS = 1500L;
+    private static final long HITBOX_RECORD_TTL_MS = 500L;
     private static final byte SRC_VANILLA = 0;
     private static final byte SRC_MMO = 1;
+
+    private record HitboxAttackRecord(UUID playerUuid, boolean blocked, long expireAtMs) {}
 
     private final Main plugin;
     private final NamespacedKey projMmoKey;
     private final Map<UUID, Long> warnCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, ConcurrentLinkedQueue<HitboxAttackRecord>> hitboxQueues = new ConcurrentHashMap<>();
 
     // Cached reflection hooks for MyThatMobs2 & MythicMobs (zero hard classloader crash if absent)
     private Method mtmGetStorage;
@@ -81,6 +87,18 @@ public class AntiVanillaCustomMobListener implements Listener {
     private boolean blockVanillaPotions;
     private boolean blockVanillaInteract;
     private String blockMessage;
+
+    // AntiVanillaWarPvP settings
+    private boolean pvpEnabled;
+    private boolean pvpAllWorlds;
+    private final Set<String> pvpProtectedWorlds = new HashSet<>();
+    private boolean pvpAllowUnarmed;
+    private boolean pvpBlockWhenWearingVanillaArmor;
+    private boolean pvpBlockExplosions;
+    private boolean pvpBlockVanillaPets;
+    private boolean pvpBlockVanillaPotions;
+    private boolean pvpBlockVanillaFishingRod;
+    private String pvpBlockMessage;
 
     public AntiVanillaCustomMobListener(Main plugin) {
         this.plugin = plugin;
@@ -129,7 +147,7 @@ public class AntiVanillaCustomMobListener implements Listener {
         allWorlds = false;
         List<String> cfgWorlds = plugin.getConfig().getStringList("AntiVanillaCustomMob.Worlds");
         if (cfgWorlds.isEmpty()) {
-            cfgWorlds = Arrays.asList("mapChinh", "biCanh");
+            cfgWorlds = Arrays.asList("*");
         }
         for (String w : cfgWorlds) {
             if (w == null) continue;
@@ -159,16 +177,53 @@ public class AntiVanillaCustomMobListener implements Listener {
         );
         blockMessage = BlockedConsumableListener.colorize(prefix + msg);
 
+        // Load AntiVanillaWarPvP config
+        pvpEnabled = plugin.getConfig().getBoolean("AntiVanillaWarPvP.Enabled", true);
+        pvpAllowUnarmed = plugin.getConfig().getBoolean("AntiVanillaWarPvP.AllowUnarmed", false);
+        pvpBlockWhenWearingVanillaArmor = plugin.getConfig().getBoolean("AntiVanillaWarPvP.BlockWhenWearingVanillaArmor", false);
+        pvpBlockExplosions = plugin.getConfig().getBoolean("AntiVanillaWarPvP.BlockExplosions", true);
+        pvpBlockVanillaPets = plugin.getConfig().getBoolean("AntiVanillaWarPvP.BlockVanillaPets", true);
+        pvpBlockVanillaPotions = plugin.getConfig().getBoolean("AntiVanillaWarPvP.BlockVanillaPotions", true);
+        pvpBlockVanillaFishingRod = plugin.getConfig().getBoolean("AntiVanillaWarPvP.BlockVanillaFishingRod", true);
+
+        pvpProtectedWorlds.clear();
+        pvpAllWorlds = false;
+        List<String> cfgPvpWorlds = plugin.getConfig().getStringList("AntiVanillaWarPvP.Worlds");
+        if (cfgPvpWorlds.isEmpty() && !plugin.getConfig().contains("AntiVanillaWarPvP.Worlds")) {
+            cfgPvpWorlds = Arrays.asList("biCanh");
+        }
+        for (String w : cfgPvpWorlds) {
+            if (w == null) continue;
+            String trimmed = w.trim();
+            if (trimmed.equals("*")) {
+                pvpAllWorlds = true;
+            } else if (!trimmed.isEmpty()) {
+                pvpProtectedWorlds.add(trimmed.toLowerCase(Locale.ROOT));
+            }
+        }
+
+        String pvpMsg = plugin.getConfig().getString(
+            "Messages.BlockedVanillaPvP",
+            "&cKhông thể dùng vật phẩm thường (Vanilla) để đánh người chơi khác tại khu War! Hãy dùng vũ khí Tu Tiên."
+        );
+        pvpBlockMessage = BlockedConsumableListener.colorize(prefix + pvpMsg);
+
         plugin.getLogger().info(
             "AntiVanillaCustomMob loaded: enabled=" + enabled +
             ", worlds=" + (allWorlds ? "[*]" : protectedWorlds) +
             ", blockedMMOTypes=" + blockedMmoTypes.size() +
-            ", hooks=[MyThatMobs2=" + (mtmGetStorage != null) + ", MythicMobs=" + (mythicIsMob != null) + "]"
+            ", hooks=[MyThatMobs2=" + (mtmGetStorage != null) + ", MythicMobs=" + (mythicIsMob != null) + "]" +
+            " | AntiVanillaWarPvP: enabled=" + pvpEnabled +
+            ", worlds=" + (pvpAllWorlds ? "[*]" : pvpProtectedWorlds)
         );
     }
 
     public boolean isEnabled() {
         return enabled;
+    }
+
+    public boolean isPvpEnabled() {
+        return pvpEnabled;
     }
 
     public int getProtectedWorldCount() {
@@ -178,6 +233,20 @@ public class AntiVanillaCustomMobListener implements Listener {
     private boolean isProtectedWorld(World world) {
         if (world == null) return false;
         return allWorlds || protectedWorlds.contains(world.getName().toLowerCase(Locale.ROOT));
+    }
+
+    private boolean isPvpProtectedWorld(World world) {
+        if (world == null) return false;
+        return pvpAllWorlds || pvpProtectedWorlds.contains(world.getName().toLowerCase(Locale.ROOT));
+    }
+
+    private boolean isProtectedPvpTarget(Entity entity) {
+        if (!pvpEnabled || !(entity instanceof Player)) return false;
+        return isPvpProtectedWorld(entity.getWorld());
+    }
+
+    private boolean isProtectedAnyTarget(Entity entity) {
+        return isProtectedCustomMob(entity) || isProtectedPvpTarget(entity);
     }
 
     private boolean isCustomMobEntity(Entity entity) {
@@ -202,10 +271,32 @@ public class AntiVanillaCustomMobListener implements Listener {
         return false;
     }
 
-    private boolean isProtectedCustomMob(Entity entity) {
+    boolean isProtectedCustomMob(Entity entity) {
         if (!enabled || entity == null) return false;
         if (!isProtectedWorld(entity.getWorld())) return false;
         return isCustomMobEntity(entity);
+    }
+
+    boolean canPlayerMeleeCustomMob(Player player) {
+        if (player == null) return false;
+        if (hasBypass(player)) return true;
+        if (!isAllowedMMOItem(player.getInventory().getItemInMainHand())) {
+            return false;
+        }
+        return !blockWhenWearingVanillaArmor || !isWearingVanillaArmor(player);
+    }
+
+    void recordHitboxAttack(UUID mobUuid, UUID playerUuid, boolean blocked) {
+        long expire = System.currentTimeMillis() + HITBOX_RECORD_TTL_MS;
+        ConcurrentLinkedQueue<HitboxAttackRecord> q = hitboxQueues.computeIfAbsent(mobUuid, k -> new ConcurrentLinkedQueue<>());
+        q.add(new HitboxAttackRecord(playerUuid, blocked, expire));
+        while (q.size() > 32) {
+            q.poll();
+        }
+    }
+
+    void warnPlayer(Player player) {
+        warn(player);
     }
 
     private boolean isAllowedMMOItem(ItemStack item) {
@@ -263,7 +354,16 @@ public class AntiVanillaCustomMobListener implements Listener {
         return player != null && player.hasPermission(BYPASS_PERM);
     }
 
+    private boolean hasBypassFor(Player player, boolean isPvp) {
+        if (player == null) return false;
+        return isPvp ? player.hasPermission(PVP_BYPASS_PERM) : player.hasPermission(BYPASS_PERM);
+    }
+
     private void warn(Player player) {
+        warn(player, false);
+    }
+
+    private void warn(Player player, boolean isPvp) {
         if (player == null || !player.isOnline()) return;
         long now = System.currentTimeMillis();
         Long last = warnCooldowns.get(player.getUniqueId());
@@ -271,7 +371,7 @@ public class AntiVanillaCustomMobListener implements Listener {
             return;
         }
         warnCooldowns.put(player.getUniqueId(), now);
-        player.sendMessage(blockMessage);
+        player.sendMessage(isPvp ? pvpBlockMessage : blockMessage);
         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 1.0f);
     }
 
@@ -279,7 +379,7 @@ public class AntiVanillaCustomMobListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onBowShoot(EntityShootBowEvent event) {
-        if (!enabled) return;
+        if (!enabled && !pvpEnabled) return;
         if (!(event.getEntity() instanceof Player)) return;
         Entity proj = event.getProjectile();
         byte tag = isAllowedMMOItem(event.getBow()) ? SRC_MMO : SRC_VANILLA;
@@ -288,7 +388,7 @@ public class AntiVanillaCustomMobListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onProjectileLaunch(ProjectileLaunchEvent event) {
-        if (!enabled) return;
+        if (!enabled && !pvpEnabled) return;
         Projectile proj = event.getEntity();
         ProjectileSource shooter = proj.getShooter();
         if (!(shooter instanceof Player player)) return;
@@ -312,7 +412,7 @@ public class AntiVanillaCustomMobListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onLingeringSplash(LingeringPotionSplashEvent event) {
-        if (!enabled) return;
+        if (!enabled && !pvpEnabled) return;
         ThrownPotion potion = event.getEntity();
         AreaEffectCloud cloud = event.getAreaEffectCloud();
         Byte tag = potion.getPersistentDataContainer().get(projMmoKey, PersistentDataType.BYTE);
@@ -333,37 +433,46 @@ public class AntiVanillaCustomMobListener implements Listener {
     public void onEntityDamageByEntityHighest(EntityDamageByEntityEvent event) {
         if (!event.isCancelled()) {
             handleEntityDamageByEntity(event, false);
-        } else if (enabled && isProtectedCustomMob(event.getEntity())) {
+        } else if (isProtectedAnyTarget(event.getEntity())) {
+            boolean isPvp = event.getEntity() instanceof Player;
             // Ensure cancelled vanilla hits never leak non-zero damage to listeners lacking ignoreCancelled
-            if (shouldBlockDamageByEntity(event, false)) {
+            if (shouldBlockDamageByEntity(event, false, isPvp)) {
                 event.setDamage(0.0);
             }
         }
     }
 
     private void handleEntityDamageByEntity(EntityDamageByEntityEvent event, boolean notifyPlayer) {
-        if (!enabled) return;
-        if (!isProtectedCustomMob(event.getEntity())) return;
+        Entity target = event.getEntity();
+        boolean isPvp = isProtectedPvpTarget(target);
+        boolean isMob = !isPvp && isProtectedCustomMob(target);
+        if (!isPvp && !isMob) return;
 
-        if (shouldBlockDamageByEntity(event, notifyPlayer)) {
+        if (shouldBlockDamageByEntity(event, notifyPlayer, isPvp)) {
             event.setDamage(0.0);
             event.setCancelled(true);
         }
     }
 
-    private boolean shouldBlockDamageByEntity(EntityDamageByEntityEvent event, boolean notifyPlayer) {
+    private boolean shouldBlockDamageByEntity(EntityDamageByEntityEvent event, boolean notifyPlayer, boolean isPvp) {
         LivingEntity target = (LivingEntity) event.getEntity();
         Entity damager = event.getDamager();
         EntityDamageEvent.DamageCause cause = event.getCause();
 
+        boolean wearVanillaArmorBlock = isPvp ? pvpBlockWhenWearingVanillaArmor : blockWhenWearingVanillaArmor;
+        boolean explosionsBlock = isPvp ? pvpBlockExplosions : blockExplosions;
+        boolean petsBlock = isPvp ? pvpBlockVanillaPets : blockVanillaPets;
+        boolean potionsBlock = isPvp ? pvpBlockVanillaPotions : blockVanillaPotions;
+
         // 1. Direct Player Attack (melee, sweep, mace, thorns, skill, etc.)
         if (damager instanceof Player player) {
-            if (hasBypass(player)) return false;
+            if (isPvp && player.getUniqueId().equals(target.getUniqueId())) return false;
+            if (hasBypassFor(player, isPvp)) return false;
 
             // Allow MythicLib registered skill/magic abilities (from MMOItems / ParadoxEnchant)
             if (isRegisteredSkillDamage(target)) {
-                if (blockWhenWearingVanillaArmor && isWearingVanillaArmor(player)) {
-                    if (notifyPlayer) warn(player);
+                if (wearVanillaArmorBlock && isWearingVanillaArmor(player)) {
+                    if (notifyPlayer) warn(player, isPvp);
                     return true;
                 }
                 return false;
@@ -371,20 +480,27 @@ public class AntiVanillaCustomMobListener implements Listener {
 
             if (cause == EntityDamageEvent.DamageCause.THORNS) {
                 if (hasVanillaThornsArmor(player)) {
-                    if (notifyPlayer) warn(player);
+                    if (notifyPlayer) warn(player, isPvp);
                     return true;
                 }
                 return false;
             }
 
             ItemStack mainHand = player.getInventory().getItemInMainHand();
+            if (isPvp && pvpAllowUnarmed && (mainHand == null || mainHand.getType().isAir())) {
+                if (wearVanillaArmorBlock && isWearingVanillaArmor(player)) {
+                    if (notifyPlayer) warn(player, true);
+                    return true;
+                }
+                return false;
+            }
             if (!isAllowedMMOItem(mainHand)) {
-                if (notifyPlayer) warn(player);
+                if (notifyPlayer) warn(player, isPvp);
                 return true;
             }
 
-            if (blockWhenWearingVanillaArmor && isWearingVanillaArmor(player)) {
-                if (notifyPlayer) warn(player);
+            if (wearVanillaArmorBlock && isWearingVanillaArmor(player)) {
+                if (notifyPlayer) warn(player, isPvp);
                 return true;
             }
             return false;
@@ -396,16 +512,18 @@ public class AntiVanillaCustomMobListener implements Listener {
             if (!(shooter instanceof Player player)) {
                 return false;
             }
-            if (hasBypass(player)) return false;
+            // Never block self-damage (e.g. Ender Pearl landing damage)
+            if (isPvp && player.getUniqueId().equals(target.getUniqueId())) return false;
+            if (hasBypassFor(player, isPvp)) return false;
 
             Byte tag = proj.getPersistentDataContainer().get(projMmoKey, PersistentDataType.BYTE);
             if (tag != null) {
                 if (tag == SRC_VANILLA) {
-                    if (notifyPlayer) warn(player);
+                    if (notifyPlayer) warn(player, isPvp);
                     return true;
                 }
-                if (blockWhenWearingVanillaArmor && isWearingVanillaArmor(player)) {
-                    if (notifyPlayer) warn(player);
+                if (wearVanillaArmorBlock && isWearingVanillaArmor(player)) {
+                    if (notifyPlayer) warn(player, isPvp);
                     return true;
                 }
                 return false;
@@ -417,21 +535,21 @@ public class AntiVanillaCustomMobListener implements Listener {
             }
             if (proj instanceof Trident trident) {
                 if (!isAllowedMMOItem(trident.getItemStack())) {
-                    if (notifyPlayer) warn(player);
+                    if (notifyPlayer) warn(player, isPvp);
                     return true;
                 }
                 return false;
             }
             if (proj instanceof ThrownPotion potion) {
                 if (!isAnyMMOItem(potion.getItem())) {
-                    if (notifyPlayer) warn(player);
+                    if (notifyPlayer) warn(player, isPvp);
                     return true;
                 }
                 return false;
             }
             PlayerInventory inv = player.getInventory();
             if (!isAllowedMMOItem(inv.getItemInMainHand()) && !isAllowedMMOItem(inv.getItemInOffHand())) {
-                if (notifyPlayer) warn(player);
+                if (notifyPlayer) warn(player, isPvp);
                 return true;
             }
             return false;
@@ -439,12 +557,13 @@ public class AntiVanillaCustomMobListener implements Listener {
 
         // 3. Lingering Potion AreaEffectCloud
         if (damager instanceof AreaEffectCloud cloud) {
-            if (!blockVanillaPotions) return false;
+            if (!potionsBlock) return false;
             if (cloud.getSource() instanceof Player player) {
-                if (hasBypass(player)) return false;
+                if (isPvp && player.getUniqueId().equals(target.getUniqueId())) return false;
+                if (hasBypassFor(player, isPvp)) return false;
                 Byte tag = cloud.getPersistentDataContainer().get(projMmoKey, PersistentDataType.BYTE);
                 if (tag == null || tag == SRC_VANILLA) {
-                    if (notifyPlayer) warn(player);
+                    if (notifyPlayer) warn(player, isPvp);
                     return true;
                 }
             }
@@ -453,21 +572,22 @@ public class AntiVanillaCustomMobListener implements Listener {
 
         // 4. Explosives (TNT, TNT Minecart, End Crystal)
         if (damager instanceof TNTPrimed || damager instanceof ExplosiveMinecart || damager instanceof EnderCrystal) {
-            if (!blockExplosions) return false;
+            if (!explosionsBlock) return false;
             if (isRegisteredSkillDamage(target)) return false;
             if (damager instanceof TNTPrimed tnt && tnt.getSource() instanceof Player player) {
-                if (hasBypass(player)) return false;
-                if (notifyPlayer) warn(player);
+                if (hasBypassFor(player, isPvp)) return false;
+                if (notifyPlayer) warn(player, isPvp);
             }
             return true;
         }
 
         // 5. Vanilla Tamed Pets (Wolves, etc.) & Player-Created Vanilla Iron Golems
-        if (blockVanillaPets) {
+        if (petsBlock) {
             if (damager instanceof Tameable tameable && tameable.isTamed() && !isCustomMobEntity(damager)) {
                 if (tameable.getOwner() instanceof Player owner) {
-                    if (hasBypass(owner)) return false;
-                    if (notifyPlayer) warn(owner);
+                    if (isPvp && owner.getUniqueId().equals(target.getUniqueId())) return false;
+                    if (hasBypassFor(owner, isPvp)) return false;
+                    if (notifyPlayer) warn(owner, isPvp);
                 }
                 return true;
             }
@@ -479,14 +599,44 @@ public class AntiVanillaCustomMobListener implements Listener {
         return false;
     }
 
-    // Block Bed / Respawn Anchor explosions against custom mobs
+    // Block Bed / Respawn Anchor explosions AND MagicPack3 3D-hitbox vanilla damage(2.0) against custom mobs
     @EventHandler(priority = EventPriority.LOWEST)
-    public void onEntityDamageBlockExplosion(EntityDamageEvent event) {
-        if (!enabled || !blockExplosions) return;
-        if (event.getCause() != EntityDamageEvent.DamageCause.BLOCK_EXPLOSION) return;
-        if (isProtectedCustomMob(event.getEntity())) {
+    public void onEntityDamageLow(EntityDamageEvent event) {
+        Entity entity = event.getEntity();
+        boolean isPvp = isProtectedPvpTarget(entity);
+        boolean isMob = !isPvp && isProtectedCustomMob(entity);
+        if (!isPvp && !isMob) return;
+
+        EntityDamageEvent.DamageCause cause = event.getCause();
+        if (((isPvp && pvpBlockExplosions) || (isMob && blockExplosions))
+                && cause == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION) {
             event.setDamage(0.0);
             event.setCancelled(true);
+            return;
+        }
+
+        if (!isMob) return;
+
+        // Intercept MagicPack3 HitboxPacketListener's baseEntity.damage(2.0) (DamageCause.CUSTOM, no attacker entity)
+        if (cause == EntityDamageEvent.DamageCause.CUSTOM && !(event instanceof EntityDamageByEntityEvent)) {
+            ConcurrentLinkedQueue<HitboxAttackRecord> q = hitboxQueues.get(entity.getUniqueId());
+            if (q != null) {
+                long now = System.currentTimeMillis();
+                HitboxAttackRecord rec;
+                while ((rec = q.poll()) != null) {
+                    if (rec.expireAtMs() >= now) {
+                        if (rec.blocked()) {
+                            event.setDamage(0.0);
+                            event.setCancelled(true);
+                            warn(Bukkit.getPlayer(rec.playerUuid()), false);
+                        }
+                        break;
+                    }
+                }
+                if (q.isEmpty()) {
+                    hitboxQueues.remove(entity.getUniqueId(), q);
+                }
+            }
         }
     }
 
@@ -494,13 +644,15 @@ public class AntiVanillaCustomMobListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onProjectileHit(ProjectileHitEvent event) {
-        if (!enabled) return;
         Entity hit = event.getHitEntity();
-        if (!isProtectedCustomMob(hit)) return;
+        boolean isPvp = isProtectedPvpTarget(hit);
+        boolean isMob = !isPvp && isProtectedCustomMob(hit);
+        if (!isPvp && !isMob) return;
 
         Projectile proj = event.getEntity();
         if (!(proj.getShooter() instanceof Player player)) return;
-        if (hasBypass(player)) return;
+        if (isPvp && player.getUniqueId().equals(hit.getUniqueId())) return;
+        if (hasBypassFor(player, isPvp)) return;
 
         Byte tag = proj.getPersistentDataContainer().get(projMmoKey, PersistentDataType.BYTE);
         boolean isVanilla = (tag != null && tag == SRC_VANILLA)
@@ -512,22 +664,26 @@ public class AntiVanillaCustomMobListener implements Listener {
             if (!(proj instanceof Trident)) {
                 proj.remove();
             }
-            warn(player);
+            warn(player, isPvp);
         }
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onCombustByEntity(EntityCombustByEntityEvent event) {
-        if (!enabled) return;
-        if (!isProtectedCustomMob(event.getEntity())) return;
+        Entity target = event.getEntity();
+        boolean isPvp = isProtectedPvpTarget(target);
+        boolean isMob = !isPvp && isProtectedCustomMob(target);
+        if (!isPvp && !isMob) return;
 
         Entity combuster = event.getCombuster();
         if (combuster instanceof Player player) {
-            if (!hasBypass(player) && !isAllowedMMOItem(player.getInventory().getItemInMainHand())) {
+            if (isPvp && player.getUniqueId().equals(target.getUniqueId())) return;
+            if (!hasBypassFor(player, isPvp) && !isAllowedMMOItem(player.getInventory().getItemInMainHand())) {
                 event.setCancelled(true);
             }
         } else if (combuster instanceof Projectile proj && proj.getShooter() instanceof Player player) {
-            if (!hasBypass(player)) {
+            if (isPvp && player.getUniqueId().equals(target.getUniqueId())) return;
+            if (!hasBypassFor(player, isPvp)) {
                 Byte tag = proj.getPersistentDataContainer().get(projMmoKey, PersistentDataType.BYTE);
                 if (tag != null && tag == SRC_VANILLA) {
                     event.setCancelled(true);
@@ -538,62 +694,81 @@ public class AntiVanillaCustomMobListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onPotionSplash(PotionSplashEvent event) {
-        if (!enabled || !blockVanillaPotions) return;
+        if ((!enabled || !blockVanillaPotions) && (!pvpEnabled || !pvpBlockVanillaPotions)) return;
         ThrownPotion potion = event.getEntity();
         if (!(potion.getShooter() instanceof Player player)) return;
-        if (hasBypass(player)) return;
 
         Byte tag = potion.getPersistentDataContainer().get(projMmoKey, PersistentDataType.BYTE);
         if (tag != null && tag == SRC_MMO) return;
         if (tag == null && isAnyMMOItem(potion.getItem())) return;
 
-        boolean blockedAny = false;
+        boolean blockedMob = false;
+        boolean blockedPvp = false;
         for (LivingEntity affected : event.getAffectedEntities()) {
-            if (isProtectedCustomMob(affected)) {
+            if (enabled && blockVanillaPotions && isProtectedCustomMob(affected) && !hasBypass(player)) {
                 event.setIntensity(affected, 0.0);
-                blockedAny = true;
+                blockedMob = true;
+            } else if (pvpEnabled && pvpBlockVanillaPotions && isProtectedPvpTarget(affected)
+                    && !affected.getUniqueId().equals(player.getUniqueId())
+                    && !hasBypassFor(player, true)) {
+                event.setIntensity(affected, 0.0);
+                blockedPvp = true;
             }
         }
-        if (blockedAny) {
-            warn(player);
+        if (blockedPvp) {
+            warn(player, true);
+        } else if (blockedMob) {
+            warn(player, false);
         }
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onAreaEffectCloudApply(AreaEffectCloudApplyEvent event) {
-        if (!enabled || !blockVanillaPotions) return;
+        if ((!enabled || !blockVanillaPotions) && (!pvpEnabled || !pvpBlockVanillaPotions)) return;
         AreaEffectCloud cloud = event.getEntity();
         if (!(cloud.getSource() instanceof Player player)) return;
-        if (hasBypass(player)) return;
 
         Byte tag = cloud.getPersistentDataContainer().get(projMmoKey, PersistentDataType.BYTE);
         if (tag != null && tag == SRC_MMO) return;
 
-        boolean blockedAny = false;
+        boolean blockedMob = false;
+        boolean blockedPvp = false;
         Iterator<LivingEntity> it = event.getAffectedEntities().iterator();
         while (it.hasNext()) {
-            if (isProtectedCustomMob(it.next())) {
+            LivingEntity affected = it.next();
+            if (enabled && blockVanillaPotions && isProtectedCustomMob(affected) && !hasBypass(player)) {
                 it.remove();
-                blockedAny = true;
+                blockedMob = true;
+            } else if (pvpEnabled && pvpBlockVanillaPotions && isProtectedPvpTarget(affected)
+                    && !affected.getUniqueId().equals(player.getUniqueId())
+                    && !hasBypassFor(player, true)) {
+                it.remove();
+                blockedPvp = true;
             }
         }
-        if (blockedAny) {
-            warn(player);
+        if (blockedPvp) {
+            warn(player, true);
+        } else if (blockedMob) {
+            warn(player, false);
         }
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onPlayerFish(PlayerFishEvent event) {
-        if (!enabled || !blockVanillaInteract) return;
-        if (!isProtectedCustomMob(event.getCaught())) return;
+        Entity caught = event.getCaught();
+        boolean isPvp = pvpEnabled && pvpBlockVanillaFishingRod && isProtectedPvpTarget(caught);
+        boolean isMob = !isPvp && enabled && blockVanillaInteract && isProtectedCustomMob(caught);
+        if (!isPvp && !isMob) return;
 
         Player player = event.getPlayer();
-        if (hasBypass(player)) return;
+        if (isPvp && player.getUniqueId().equals(caught.getUniqueId())) return;
+        if (hasBypassFor(player, isPvp)) return;
 
         PlayerInventory inv = player.getInventory();
         if (!isAllowedMMOItem(inv.getItemInMainHand()) && !isAllowedMMOItem(inv.getItemInOffHand())) {
             event.setCancelled(true);
-            warn(player);
+            event.getHook().remove();
+            warn(player, isPvp);
         }
     }
 

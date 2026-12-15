@@ -1,0 +1,15 @@
+# Local server JAR dependencies from e:\SMP\plugins\
+TuTienCore-1.0-SNAPSHOT.jar
+ProtocolBaseData-1.0.0.jar
+ProtocolScore2-2.0.0.jar
+ProtocolCore-1.0-SNAPSHOT.jar
+MagicMenu-Plugin.jar
+Vault.jar
+PlaceholderAPI-2.11.7.jar
+worldguard-bukkit-*.jar
+FastAsyncWorldEdit-*.jar
+GSit-3.2.0.jar
+MMOItems-*.jar
+MythicLib-dist-*.jar
+MyThatMobs2-1.0-SNAPSHOT.jar
+MythicMobsPremium-*.jar
